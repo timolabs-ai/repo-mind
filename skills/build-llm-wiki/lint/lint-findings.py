@@ -46,8 +46,16 @@ FINDING_HEADING_RE = re.compile(
     re.IGNORECASE,
 )
 CITATION_RE = re.compile(
-    r"[\w./\-]+\.(?:py|java|rs|go|ts|tsx|js|jsx|kt|rb|cs|cpp|cc|h|hpp|swift|scala|sql)"
-    r"\s*:\s*\d+",
+    # Accept either:
+    #   a) bare file.ext:LINE (e.g. foo.py:42 or foo.py:42-60)
+    #   b) wiki-link to the References section (e.g. [[08-references#R1.3]] or [[../08-references#R2.1]])
+    # Findings need at least one; the W1 warning fires only if NEITHER form appears.
+    r"(?:"
+    r"[\w./\-]+\.(?:py|java|rs|go|ts|tsx|js|jsx|kt|rb|cs|cpp|cc|h|hpp|swift|scala|sql|xml|yaml|yml|toml|sh|md)"
+    r"\s*:\s*\d+"
+    r"|"
+    r"\[\[[^\]]*(?:references|refs)[^\]]*#[Rr]\d+"
+    r")",
     re.IGNORECASE,
 )
 ENUM_START_RE = re.compile(

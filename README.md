@@ -94,9 +94,9 @@ cd repo-mind
 ./install.sh
 ```
 
-Copies the 3 skills into `~/.claude/skills/`. Open Claude Code anywhere and they're available.
+Copies the 2 skills into `~/.claude/skills/`. Open Claude Code anywhere and they're available.
 
-**Requirements:** `python3`, `npx`, `git`. Optional: `gh` CLI, a Linear account (free tier works — see [GETTING_STARTED.md](./GETTING_STARTED.md) for setup).
+**Requirements:** `python3`, `npx`, `git`, POSIX filesystem (macOS / Linux; Windows via WSL2 only — `fcntl` is used for multi-terminal ticket-allocation safety, see [`worked/repo-mind-linear-sync-chain/`](./worked/repo-mind-linear-sync-chain/) finding F4). Optional: `gh` CLI, a Linear account (free tier works — see [GETTING_STARTED.md](./GETTING_STARTED.md) for setup).
 
 ---
 
@@ -151,11 +151,12 @@ This turns the KB from *the agent may read AGENTS.md* into *the agent is nudged 
 | Domain prime substep (README/ARCHITECTURE → Survey hint) | ✅ Shipped 2026-04-21 |
 | Per-tranche cost report in POSTMORTEM | ✅ Shipped 2026-04-21 |
 | PreToolUse hook for always-on KB mode | ✅ Shipped 2026-04-21 |
-| `ai_knowledge_base/` + `ai_showcase/` templates (three-artifact output) | ✅ Shipped 2026-04-21 |
-| `GUIDED-TOUR.md` + `SYNTHESIS.md` + `KB-MAP.canvas` (human-narrative layer) | ✅ Shipped 2026-04-21 |
-| `presentation/` decks (kb-proof, kb-tour) + paper-naming convention (motifs) | ✅ Shipped 2026-04-21 |
-| `rebuild-showcase.sh` — one-command sync across all output layers | ✅ Shipped 2026-04-21 |
-| Keycloak survey ([`worked/keycloak-spi/`](./worked/keycloak-spi/)) | ✅ 5 findings (with confidence tiers) + 3 recs + 12 verified citations |
+| `ai_knowledge_base/` + `ai_showcase/` templates (three-artifact output) | 🟡 Scaffolded 2026-04-21 — templates shipped, not yet populated by a factory run (the dogfood tranche used `papers/` only) |
+| `GUIDED-TOUR.md` + `SYNTHESIS.md` + `KB-MAP.canvas` (human-narrative layer) | 🟡 Scaffolded — `KB-MAP.canvas` regenerator exercised; GUIDED-TOUR + SYNTHESIS templates still unexercised |
+| `presentation/` decks (kb-proof, kb-tour) + paper-naming convention (motifs) | 🟡 Scaffolded — naming convention in use (paper named `linear-sync-chain`); decks unexercised |
+| `rebuild-showcase.sh` — one-command sync across all output layers | 🟡 Scaffolded — smoke-tested on empty wiki; not yet run on a populated engagement |
+| **Full factory tranche on repo-mind itself** ([`worked/repo-mind-linear-sync-chain/`](./worked/repo-mind-linear-sync-chain/)) | ✅ **First real factory-on-real-codebase run** — 7,038-word 8-section paper, 6 findings (tiered), 3 recommendations, 9 tickets, measured 12-min wall-clock |
+| Keycloak survey ([`worked/keycloak-spi/`](./worked/keycloak-spi/)) | ✅ Survey pass only — 5 findings (with confidence tiers) + 3 recs + 12 verified citations |
 | Spring stack-pack | 🚧 Week 1 |
 | FastAPI / Flask / Express stack-packs | 🗓️ Weeks 2-4 |
 | React / Go / Angular / Flutter stack-packs | 🗓️ Month 2 |
@@ -164,13 +165,17 @@ This turns the KB from *the agent may read AGENTS.md* into *the agent is nudged 
 
 ### What's new (2026-04-21)
 
-Five Graphify-inspired upgrades shipped in one pass (commit [`160ba0f`](https://github.com/timolabs-ai/repo-mind/commit/160ba0f)):
+**🔴 First factory-on-real-codebase run — [`worked/repo-mind-linear-sync-chain/`](./worked/repo-mind-linear-sync-chain/)** (commit [`3d7497f`](https://github.com/timolabs-ai/repo-mind/commit/3d7497f)). The factory was pointed at its own source (`tools/linear_sync.py` + `ticket_parsers.py` + `orchestrator.py`, 1806 LOC) and produced a complete 8-section paper + 9 tickets + measured POSTMORTEM. 12-min wall-clock. Every finding verifiable. Start here to judge whether the factory produces real or LLM-padded output.
 
-1. **Confidence tiers on every Finding** — EXTRACTED / INFERRED / AMBIGUOUS + 0.00–1.00 score, enforced by `lint-findings.py` W5. No more implicit trust; every claim declares how much you should weight it.
-2. **Rationale extraction** — Survey now greps for `#WHY` / `#NOTE` / `#HACK` / `#TODO` / `#HISTORY` comments and pre-populates the paper's Background §2.4 with the top hits. Captures author-preserved knowledge that nobody has written down elsewhere.
-3. **Domain prime before Survey** — read README + ARCHITECTURE + top-level docs first, extract 3-5 domain nouns, write a hint to `memory/domain-prime.md`, prepend to every cluster-proposal prompt. Survey picks better clusters when it knows the product domain.
-4. **Per-tranche cost report** — wall-clock, agent turns, token counts, files read/cited, tokens-per-finding, false starts, human gate time. Appended to `POSTMORTEM.md` at Stress-test. Anchors the compounding claim in real numbers.
-5. **PreToolUse hook for always-on KB** — optional Claude Code hook installed by `/onboard-codebase`. Fires before every Glob/Grep with a reminder to consult the KB first. Moves the KB from opt-in to default-on.
+**Factory upgrades shipped today (chronological):**
+
+1. **Linear integration as default cockpit** ([`4a6be8b`](https://github.com/timolabs-ai/repo-mind/commit/4a6be8b)) — replaces Airtable; push-only, idempotent, title-prefix dedup.
+2. **Five Graphify-inspired skill upgrades** ([`160ba0f`](https://github.com/timolabs-ai/repo-mind/commit/160ba0f)) — confidence tiers on Findings (EXTRACTED / INFERRED / AMBIGUOUS + W5 lint), rationale-grep substep, domain-prime before Survey, per-tranche cost block in POSTMORTEM, PreToolUse hook for always-on KB mode.
+3. **Three-artifact output templates** ([`29abb27`](https://github.com/timolabs-ai/repo-mind/commit/29abb27)) — `ai_documentation/`, `ai_knowledge_base/` (7 subdirs + 8 scripts + MCP server), `ai_showcase/` (7 HTML templates + vis.js explorer).
+4. **Human-narrative layer** ([`a048343`](https://github.com/timolabs-ai/repo-mind/commit/a048343)) — `GUIDED-TOUR.md` + `SYNTHESIS.md` + `KB-MAP.canvas` + `presentation/` decks + `rebuild-showcase.sh`. Paper-naming convention (architectural motifs: X-chain / X-perimeter / X-fleet / X-wiring / X-boundary).
+5. **Pre-launch cuts** ([`b39cab9`](https://github.com/timolabs-ai/repo-mind/commit/b39cab9)) — killed `/cockpit` skill (redundant with existing surfaces), dropped "team cockpit" jargon for plain "Linear integration," retargeted README for audience B (tech leads / architects with legacy codebases).
+
+**Honest caveat:** most of the above is **scaffolding** (templates, hooks, schemas) that has not yet been exercised on a stranger's codebase. The dogfood run at the top of this list is the first evidence that scaffolding + skill + codebase compose into a real paper. Second external tranche (e.g. on a well-known OSS Python or Java repo) is the next milestone before public posts on Reddit / HN.
 
 ---
 
