@@ -93,6 +93,34 @@ Copies the 3 skills into `~/.claude/skills/`. Open Claude Code anywhere and they
 - **`tools/mcp_server/`** — FastMCP stdio server with 11 query tools (`kb_search`, `kb_find_endpoint`, `kb_find_model`, ...) so Claude Code can ask the KB structured questions instead of grepping raw files.
 - **`tools/validator/`** — 6-check lint (structural, freshness, drift, refs, content, index) + feedback loop + health dashboard.
 - **`tools/exporter/`** — multi-format AI-context renderer: emits `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/repo-mind.mdc`, `.github/copilot-instructions.md` so whichever assistant your team uses consults the KB first.
+- **`lint/lint-findings.py`** — advisory checks on every Findings section (W1 missing citation, W2 feature-bullet shape, W3 too-short statement, W4 no analytical term, W5 missing confidence tier + score-range check).
+
+---
+
+## Trust model — every Finding declares its confidence
+
+Every Finding in every paper carries an explicit confidence tier + float score, so a reader knows how much to trust it:
+
+- **`EXTRACTED`** (score 0.95–1.00) — literal, reproducible observation. Anyone can re-run the cited grep or open `file:LINE` and see the finding themselves. No interpretation between code and claim.
+- **`INFERRED`** (score 0.60–0.90) — cross-reference across 2+ sources *or* code-structure-to-design-intent inference. Reasonable, but another reviewer could reframe. Lower end when the inference chain is long.
+- **`AMBIGUOUS`** (score 0.10–0.30) — flagged for Interview or deferred to Discussion. Any AMBIGUOUS finding must either become EXTRACTED/INFERRED after Patch or move out of Findings.
+
+The `lint-findings.py` W5 check fires if a Finding lacks a tier or the score is outside the tier's range. See [`worked/keycloak-spi/survey.md`](./worked/keycloak-spi/survey.md) for F1-F5 labeled with tiers.
+
+---
+
+## Always-on KB mode (optional but recommended)
+
+`/onboard-codebase` offers to install a Claude Code `PreToolUse` hook that fires before every `Glob` / `Grep` call. The hook emits a one-line stderr reminder:
+
+```
+[repo-mind] Before using Glob/Grep: consult AGENTS.md + papers/ at <wiki> first.
+            The KB likely has the answer. Cite file:LINE for claims.
+```
+
+This turns the KB from *the agent may read AGENTS.md* into *the agent is nudged toward the KB every time it explores*. The hook is a JSON-aware merge into `~/.claude/settings.json` (preserves your existing hooks), idempotent via a `[repo-mind]` marker, and can be scoped per-engagement instead of global if you prefer.
+
+`tools/exporter/exporter.py` also prepends a "How to use this KB — read this first" preamble to every generated `AGENTS.md`, with explicit instructions to consult the KB before grep, cite `file:LINE-LINE`, prefer MCP tools over raw reads, and how to treat AMBIGUOUS tier findings.
 
 ---
 
@@ -105,13 +133,28 @@ Copies the 3 skills into `~/.claude/skills/`. Open Claude Code anywhere and they
 | Linear integration (push-only, idempotent, team cockpit) | ✅ Working (smoke-tested end-to-end) |
 | MCP server (11 tools) | ✅ Absorbed from earlier `repo-brain` R&D |
 | 6-check validator | ✅ Absorbed |
-| Multi-format exporter | ✅ Absorbed |
-| Keycloak survey ([`worked/keycloak-spi/`](./worked/keycloak-spi/)) | ✅ 5 findings + 3 recs + 12 verified citations |
+| Multi-format exporter + AGENTS.md KB-first preamble | ✅ Working |
+| Confidence tiers on Findings + W5 lint | ✅ Shipped 2026-04-21 |
+| Rationale extraction (WHY/NOTE/HACK grep → Background) | ✅ Shipped 2026-04-21 |
+| Domain prime substep (README/ARCHITECTURE → Survey hint) | ✅ Shipped 2026-04-21 |
+| Per-tranche cost report in POSTMORTEM | ✅ Shipped 2026-04-21 |
+| PreToolUse hook for always-on KB mode | ✅ Shipped 2026-04-21 |
+| Keycloak survey ([`worked/keycloak-spi/`](./worked/keycloak-spi/)) | ✅ 5 findings (with confidence tiers) + 3 recs + 12 verified citations |
 | Spring stack-pack | 🚧 Week 1 |
 | FastAPI / Flask / Express stack-packs | 🗓️ Weeks 2-4 |
 | React / Go / Angular / Flutter stack-packs | 🗓️ Month 2 |
 | Self-serve showcase CLI | 🗓️ Month 4 |
 | Hosted tier | 🗓️ Month 6+ if signal |
+
+### What's new (2026-04-21)
+
+Five Graphify-inspired upgrades shipped in one pass (commit [`160ba0f`](https://github.com/timolabs-ai/repo-mind/commit/160ba0f)):
+
+1. **Confidence tiers on every Finding** — EXTRACTED / INFERRED / AMBIGUOUS + 0.00–1.00 score, enforced by `lint-findings.py` W5. No more implicit trust; every claim declares how much you should weight it.
+2. **Rationale extraction** — Survey now greps for `#WHY` / `#NOTE` / `#HACK` / `#TODO` / `#HISTORY` comments and pre-populates the paper's Background §2.4 with the top hits. Captures author-preserved knowledge that nobody has written down elsewhere.
+3. **Domain prime before Survey** — read README + ARCHITECTURE + top-level docs first, extract 3-5 domain nouns, write a hint to `memory/domain-prime.md`, prepend to every cluster-proposal prompt. Survey picks better clusters when it knows the product domain.
+4. **Per-tranche cost report** — wall-clock, agent turns, token counts, files read/cited, tokens-per-finding, false starts, human gate time. Appended to `POSTMORTEM.md` at Stress-test. Anchors the compounding claim in real numbers.
+5. **PreToolUse hook for always-on KB** — optional Claude Code hook installed by `/onboard-codebase`. Fires before every Glob/Grep with a reminder to consult the KB first. Moves the KB from opt-in to default-on.
 
 ---
 
