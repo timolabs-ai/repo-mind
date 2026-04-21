@@ -11,12 +11,12 @@ This is a **knowledge-base-for-a-codebase** engagement root. It tracks the analy
 ```
 .
 ├── CLAUDE.md        ← you are here
-├── tools/           ← orchestrator.py, airtable_sync.py, signal.sh
+├── tools/           ← orchestrator.py, linear_sync.py, ticket_parsers.py, signal.sh
 ├── tickets/         ← findings, bugs, recommendations (per-codebase prefix)
 ├── memory/          ← engagement context (loaded by every session)
 ├── papers/          ← Karpathy-style analysis papers (one per tranche)
 ├── setting-b/       ← orientation material (pointers to business docs, never cited)
-├── .githooks/       ← pre-commit validation + post-commit Airtable sync + auto-push
+├── .githooks/       ← pre-commit validation + post-commit Linear sync + auto-push
 ├── .mcp.json        ← MCP servers (Repomix + language-specific tools)
 ├── .repomixignore   ← what to exclude from code packs
 └── JOURNAL.md       ← append-only event log (communication channel)
@@ -32,6 +32,6 @@ This is a **knowledge-base-for-a-codebase** engagement root. It tracks the analy
 
 1. Run `/cockpit` → see what's next
 2. Follow the cockpit's recommendation (validate a bug, start a tranche, answer an interview question)
-3. Every commit auto-pushes to git origin + Airtable (via hooks)
+3. Every commit auto-pushes to git origin + Linear (via hooks). Linear is the team cockpit; Linear edits get overwritten on the next commit — **markdown is the source of truth**.
 4. If stuck, run `tools/signal.sh --block "description"` to flag the observer
 5. When done, run `tools/signal.sh --done "milestone"` to mark progress

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""airtable_sync.py — Local markdown → Airtable mirror for the engagement ticket + memory + decisions system.
+"""airtable_sync.py — Local markdown → Airtable mirror. [DEPRECATED]
+
+**Deprecated for new engagements as of 2026-04-21** — the default engagement template now
+uses `linear_sync.py` instead. This file is retained so pre-2026-04-21 engagements keep
+working. For new work, prefer Linear.
 
 Local markdown files in the engagement root's tickets/, memory/, tickets/decisions/ are the
 authoritative source of truth. This script pushes their state into an Airtable base as a
@@ -24,7 +28,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import time
 import urllib.error
@@ -33,53 +36,28 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from ticket_parsers import (
+    DECISION_ASKERS,
+    DECISION_URGENCIES,
+    ENGAGEMENT_ROOT,
+    MEMORY_SCOPES,
+    MEMORY_TAG_SEEDS,
+    MEMORY_TYPES,
+    TICKET_SEVERITIES,
+    TICKET_STATUSES,
+    TICKET_TAG_SEEDS,
+    TICKET_TYPES,
+    find_decision_files,
+    find_memory_files,
+    find_ticket_files,
+    now_iso as _now_iso,
+    parse_decision,
+    parse_memory,
+    parse_ticket,
+)
+
 # ─── Paths ──────────────────────────────────────────────────────────────────────
-ENGAGEMENT_ROOT = Path(__file__).resolve().parent.parent
 ENV_FILE = ENGAGEMENT_ROOT / "tools" / "airtable.env"
-TICKETS_DIR = ENGAGEMENT_ROOT / "tickets"
-MEMORY_DIR = ENGAGEMENT_ROOT / "memory"
-DECISIONS_DIR = ENGAGEMENT_ROOT / "tickets" / "decisions"
-
-
-# ─── Enum vocabularies (keep in sync with the plan file) ────────────────────────
-TICKET_TYPES = [
-    "bug", "finding", "refactor", "factory-delta",
-    "skill-delta", "learning", "observation", "question",
-]
-TICKET_SEVERITIES = ["critical", "high", "medium", "low"]
-TICKET_STATUSES = ["triage", "ready", "in-progress", "in-review", "resolved", "closed"]
-
-MEMORY_TYPES = ["user", "feedback", "project", "reference"]
-MEMORY_SCOPES = ["engagement", "global"]
-
-DECISION_ASKERS = ["phase-1-session", "infra-session", "manual", "other"]
-DECISION_URGENCIES = ["blocking", "soon", "whenever"]
-
-# Seed tags — multi-select options for the Tickets table. Multi-select in Airtable
-# auto-creates new options on write, so this list is just the *seed*; anything can
-# be added later by just writing a new tag value.
-TICKET_TAG_SEEDS = [
-    "multi-tenant", "hibernate", "thread-safety", "java-21", "dao", "spring",
-    "reflection", "dead-code", "migration", "factory", "skill", "documentation",
-    "interview", "onboard-codebase", "finding", "copy-paste-bug", "distrFilter",
-    "runtime-invisible", "hibernate-6", "slave", "runtime-bug", "partial-modernization",
-    "report-dao", "thread-local", "memory-leak", "cross-request-leak", "data-leak",
-    "architecture", "code-duplication", "hand-maintained", "F1", "F2", "F3", "F4",
-    "F5", "F6", "F7", "R1", "R4", "R5", "interceptor", "defense-in-depth",
-    "leaky-abstraction", "hardcoded-entity", "claim-settlement", "vestigial",
-    "two-generations", "background", "god-service", "long-term", "recommendation",
-    "deferred", "bug-classification", "slave-dao", "query-list", "cleanup",
-    "severity-calibration", "dao-recommendation", "architectural-intent",
-    "recommendation-gating", "consolidation", "orphan-code", "ordering-contradiction",
-    "mcp-tool-schema", "repomix", "version-skew", "workflow", "check-2", "triage",
-    "cluster-sanity", "javalens", "mcp-tools", "tool-search", "setting-b",
-    "orientation", "cluster-dependent", "build-llm-wiki", "invocation-modes",
-    "recommendations-framing", "oss", "benchmarking", "frontmatter", "start-phase-1",
-    "read-list", "merge-artifact", "suspicious-pattern", "needs-triage",
-    "discussion-footnote", "scheme", "orphan-check",
-]
-
-MEMORY_TAG_SEEDS = ["factory", "feedback", "engagement", "tools", "workflow", "project"]
 
 
 # ─── Airtable client (stdlib urllib, rate-limited) ──────────────────────────────
@@ -303,184 +281,6 @@ def memory_schema() -> list[dict]:
     ]
 
 
-# ─── Markdown parsers ───────────────────────────────────────────────────────────
-_META_ROW_RE = re.compile(r"^\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*$", re.MULTILINE)
-_H1_RE = re.compile(r"^#\s+(\S+):\s*(.+?)\s*$", re.MULTILINE)
-_FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
-_SECTION_RE_TMPL = r"^##\s+{heading}\s*$\n(.*?)(?=^##\s+|\Z)"
-
-
-def _now_iso() -> str:
-    return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
-
-
-def _parse_meta_table(text: str) -> dict[str, str]:
-    """Parse the Field|Value table at the top of a ticket file.
-
-    Skips the header row ('Field|Value') and the separator row ('---|---').
-    """
-    meta: dict[str, str] = {}
-    for m in _META_ROW_RE.finditer(text):
-        key = m.group(1).strip()
-        val = m.group(2).strip()
-        if not key or key in ("Field", "---"):
-            continue
-        if key.startswith("---") or val.startswith("---"):
-            continue
-        meta[key] = val
-    return meta
-
-
-def _extract_section(text: str, heading: str) -> str:
-    pattern = _SECTION_RE_TMPL.format(heading=re.escape(heading))
-    m = re.search(pattern, text, re.MULTILINE | re.DOTALL)
-    return m.group(1).strip() if m else ""
-
-
-def _clip(s: str, limit: int = 95_000) -> str:
-    """Airtable long-text field cap is 100k chars; leave headroom."""
-    if len(s) <= limit:
-        return s
-    return s[: limit - 20] + "\n\n[…truncated…]"
-
-
-def _split_csv(value: str) -> list[str]:
-    if not value or value.strip().lower() == "none":
-        return []
-    return [v.strip() for v in value.split(",") if v.strip()]
-
-
-def _parse_iso_date(value: str) -> str | None:
-    """Extract a YYYY-MM-DD date from a value that may have extra text."""
-    if not value:
-        return None
-    m = re.search(r"\d{4}-\d{2}-\d{2}", value)
-    return m.group(0) if m else None
-
-
-def parse_ticket(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    h1 = _H1_RE.search(text)
-    if not h1:
-        raise ValueError(f"{path.name}: missing `# ID: Title` heading")
-    ticket_id = h1.group(1).strip()
-    title = h1.group(2).strip()
-
-    meta = _parse_meta_table(text)
-
-    def get_tag_list(field_name: str) -> list[str]:
-        raw = meta.get(field_name, "")
-        return _split_csv(raw)
-
-    fields: dict[str, Any] = {
-        "Ticket ID": ticket_id,
-        "Title": title,
-        "Type": meta.get("Type", "observation"),
-        "Severity": meta.get("Severity", "medium"),
-        "Status": meta.get("Status", "triage"),
-        "Source": meta.get("Source", ""),
-        "Origin": meta.get("Origin", ""),
-        "Created": _parse_iso_date(meta.get("Created", "")),
-        "Tags": get_tag_list("Tags"),
-        "Linked": meta.get("Linked", ""),
-        "Problem": _clip(_extract_section(text, "Problem")),
-        "Evidence": _clip(_extract_section(text, "Evidence")),
-        "Proposed Solution": _clip(_extract_section(text, "Proposed Solution")),
-        "Acceptance Criteria": _clip(_extract_section(text, "Acceptance Criteria")),
-        "Dependencies": _clip(_extract_section(text, "Dependencies")),
-        "Markdown Path": f"file://{path.resolve()}",
-        "Last Synced": _now_iso(),
-    }
-    return fields
-
-
-def parse_memory(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    fm_match = _FRONTMATTER_RE.match(text)
-    if not fm_match:
-        raise ValueError(f"{path.name}: missing YAML frontmatter")
-    fm_raw = fm_match.group(1)
-    body = text[fm_match.end():].strip()
-
-    fm: dict[str, str] = {}
-    for line in fm_raw.splitlines():
-        if ":" in line and not line.strip().startswith("#"):
-            k, v = line.split(":", 1)
-            fm[k.strip()] = v.strip().strip('"').strip("'")
-
-    fields: dict[str, Any] = {
-        "Memory Name": fm.get("name", path.stem),
-        "Description": fm.get("description", ""),
-        "Type": fm.get("type", "project"),
-        "Scope": fm.get("scope", "engagement"),
-        "Body": _clip(body),
-        "Tags": _split_csv(fm.get("tags", "")),
-        "Markdown Path": f"file://{path.resolve()}",
-        "Created": _parse_iso_date(fm.get("created", "")) or time.strftime("%Y-%m-%d", time.gmtime(path.stat().st_mtime)),
-        "Last Synced": _now_iso(),
-    }
-    return fields
-
-
-def parse_decision(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    meta = _parse_meta_table(text)
-    h1 = _H1_RE.search(text)
-    if not h1:
-        # Decision files use `# Q-YYYYMMDD-NNN: Title` format
-        raise ValueError(f"{path.name}: missing `# Q-...: Title` heading")
-
-    question_id = h1.group(1).strip()
-
-    # Decisions are a subset of the ticket-like structure; the schema differs.
-    asked_at_raw = meta.get("Asked at", "")
-    answered_at_raw = meta.get("Answered at", "")
-
-    fields: dict[str, Any] = {
-        "Question ID": question_id,
-        "Asker": meta.get("Asker", "manual"),
-        "Asked at": _to_airtable_datetime(asked_at_raw),
-        "Question": _clip(_extract_section(text, "Question")),
-        "Options": _clip(_extract_section(text, "Options presented") or _extract_section(text, "Options")),
-        "Recommendation": _clip(_extract_section(text, "Recommendation")),
-        "Urgency": meta.get("Urgency", "soon"),
-        "Answer": _clip(_extract_section(text, "Answer")),
-        "Answered at": _to_airtable_datetime(answered_at_raw),
-        "Answered by": meta.get("Answered by", ""),
-        "Source file": meta.get("Source file", ""),
-    }
-    return fields
-
-
-def _to_airtable_datetime(raw: str) -> str | None:
-    """Convert 'YYYY-MM-DD HH:MM IST' style strings to Airtable ISO datetime.
-
-    Airtable expects ISO-8601; we emit UTC with a Z suffix. Times written as IST
-    are shifted -5h30m to approximate UTC (IST = UTC+5:30).
-    """
-    if not raw:
-        return None
-    m = re.search(r"(\d{4}-\d{2}-\d{2})[\sT](\d{2}):(\d{2})(?::(\d{2}))?\s*(\w+)?", raw)
-    if not m:
-        d = _parse_iso_date(raw)
-        return f"{d}T00:00:00.000Z" if d else None
-    date_part, hh, mm, ss, tz = m.groups()
-    ss = ss or "00"
-    # Quick IST→UTC shift; anything else we trust as UTC
-    if (tz or "").upper() == "IST":
-        h = int(hh) - 5
-        minutes = int(mm) - 30
-        if minutes < 0:
-            minutes += 60
-            h -= 1
-        if h < 0:
-            h += 24
-            # date rollback is rare for our purposes; leave date as-is
-        hh = f"{h:02d}"
-        mm = f"{minutes:02d}"
-    return f"{date_part}T{hh}:{mm}:{ss}.000Z"
-
-
 # ─── Commands ───────────────────────────────────────────────────────────────────
 def load_env() -> tuple[str, str, dict[str, str]]:
     if not ENV_FILE.exists():
@@ -502,29 +302,6 @@ def load_env() -> tuple[str, str, dict[str, str]]:
     if not base or base.startswith("app<"):
         sys.exit("AIRTABLE_BASE_ID is not set in airtable.env (still has placeholder).")
     return pat, base, env
-
-
-def find_ticket_files() -> list[Path]:
-    out: list[Path] = []
-    for sub in ("open", "triage", "resolved"):
-        for p in sorted((TICKETS_DIR / sub).glob("*.md")):
-            if p.name in ("TEMPLATE.md", ".gitkeep"):
-                continue
-            out.append(p)
-    return out
-
-
-def find_memory_files() -> list[Path]:
-    out: list[Path] = []
-    for p in sorted(MEMORY_DIR.glob("*.md")):
-        if p.name in ("README.md", "TEMPLATE.md", "MEMORY.md"):
-            continue
-        out.append(p)
-    return out
-
-
-def find_decision_files() -> list[Path]:
-    return sorted(DECISIONS_DIR.glob("Q-*.md"))
 
 
 def cmd_init(client: AirtableClient) -> None:

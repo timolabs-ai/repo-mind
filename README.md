@@ -47,7 +47,7 @@ The factory entry point. Runs once per engagement.
 - Detects tech stack via multi-signal file markers
 - Writes `.mcp.json` (Repomix + JavaLens for Java)
 - Writes `.repomixignore` (language-specific)
-- Bootstraps engagement infra (tickets, memory, tools, git hooks, Airtable sync)
+- Bootstraps engagement infra (tickets, memory, tools, git hooks, Linear sync)
 - Creates sibling `<CODEBASE>_WIKI/` if source must stay read-only
 - Stack-pack plugins handle per-framework extraction (Spring, FastAPI, Flask, Express, Go, React, Angular, Flutter — rolling out Q2 2026)
 
@@ -87,7 +87,7 @@ cd repo-mind
 
 Copies the 3 skills into `~/.claude/skills/`. Open Claude Code anywhere and they're available.
 
-**Requirements:** `python3`, `npx`, `git`. Optional: `gh` CLI, Airtable for ticket mirror.
+**Requirements:** `python3`, `npx`, `git`. Optional: `gh` CLI, a Linear account for the team cockpit (free tier works — see [GETTING_STARTED.md](./GETTING_STARTED.md)).
 
 ---
 
@@ -150,11 +150,13 @@ See [`case-studies/`](./case-studies/) for the index and published writeups.
 ## The four surfaces
 
 - **Git** (machine truth) — every ticket, decision, memory, paper update is a commit; ticket IDs allocated from git history; nothing disputed
-- **Airtable** (human cockpit, optional) — visual dashboard auto-populated from git; not authoritative — git wins disputes
+- **Linear** (team cockpit) — GraphQL-backed board auto-populated from git; workflow states + labels + priorities; teammates work issues in Linear, but Linear edits get overwritten on next commit (git wins)
 - **File system** (editor) — wiki lives as markdown (Obsidian, VSCode, any editor); wikilinks work across papers
 - **MkDocs** (optional publish) — turns the wiki into a searchable static site
 
-Git owns truth. Airtable owns view. Editor edits. MkDocs publishes.
+Git owns truth. Linear owns view. Editor edits. MkDocs publishes.
+
+*Airtable is retained as a legacy sync backend (`tools/airtable_sync.py`). New engagements default to Linear.*
 
 ---
 

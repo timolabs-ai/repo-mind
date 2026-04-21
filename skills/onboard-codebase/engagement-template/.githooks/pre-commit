@@ -4,12 +4,14 @@
 #
 # Checks:
 #   1. Parser validation: every tracked ticket / memory / decision file must
-#      parse cleanly under airtable_sync.py's markdown parsers. Otherwise the
-#      commit could create broken records that fail on Airtable sync.
+#      parse cleanly under ticket_parsers.py. Otherwise the commit could create
+#      broken records that fail on the next sync push (Linear or Airtable).
 #   2. Credential scan: staged hunks are scanned for patterns that look like
-#      tokens, PATs, or private keys. Belt-and-suspenders on top of .gitignore.
-#   3. Guard file: tools/airtable.env must NEVER be staged, even if someone
-#      temporarily disabled the .gitignore or used `git add -f`.
+#      tokens, PATs, API keys, or private keys. Belt-and-suspenders on top of
+#      .gitignore.
+#   3. Guard files: tools/linear.env and tools/airtable.env must NEVER be
+#      staged, even if someone temporarily disabled .gitignore or used `git
+#      add -f`.
 #
 # Exit nonzero to block the commit; zero to allow it.
 
@@ -23,7 +25,16 @@ if [ -z "$PYTHON" ]; then
 fi
 
 # ─── 1. Parser validation ──
-if [ -f "$ROOT/tools/airtable_sync.py" ]; then
+# Prefer ticket_parsers.py (backend-agnostic validator). Fall back to
+# airtable_sync.py status for engagements that haven't been updated yet.
+if [ -f "$ROOT/tools/ticket_parsers.py" ]; then
+    if ! "$PYTHON" "$ROOT/tools/ticket_parsers.py" validate >&2; then
+        echo "" >&2
+        echo "✗ pre-commit: ticket_parsers.py reported parse errors" >&2
+        echo "  Fix the offending file(s) before committing." >&2
+        exit 1
+    fi
+elif [ -f "$ROOT/tools/airtable_sync.py" ]; then
     if ! "$PYTHON" "$ROOT/tools/airtable_sync.py" status >&2; then
         echo "" >&2
         echo "✗ pre-commit: airtable_sync.py status reported parse errors" >&2
@@ -32,11 +43,11 @@ if [ -f "$ROOT/tools/airtable_sync.py" ]; then
     fi
 fi
 
-# ─── 2. Guard: airtable.env must not be staged ──
-if git diff --cached --name-only | grep -qE '(^|/)airtable\.env$'; then
+# ─── 2. Guard: credential env files must not be staged ──
+if git diff --cached --name-only | grep -qE '(^|/)(airtable|linear)\.env$'; then
     echo "" >&2
-    echo "✗ pre-commit: tools/airtable.env is staged — CREDENTIALS CANNOT BE COMMITTED" >&2
-    echo "  Unstage with: git reset HEAD tools/airtable.env" >&2
+    echo "✗ pre-commit: tools/*.env is staged — CREDENTIALS CANNOT BE COMMITTED" >&2
+    echo "  Unstage with: git reset HEAD tools/airtable.env tools/linear.env" >&2
     exit 1
 fi
 
@@ -50,7 +61,7 @@ if [ -n "$STAGED_CONTENT" ]; then
     # Scan only added lines (prefix '+', not '+++' for file headers)
     ADDED="$(echo "$STAGED_CONTENT" | grep -E '^\+[^+]' || true)"
     if [ -n "$ADDED" ]; then
-        if echo "$ADDED" | grep -qE '(pat[A-Za-z0-9]{14,}\.[a-f0-9]{20,}|gh[pous]_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{20,}|PRIVATE KEY-----|BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|aws_secret_access_key)'; then
+        if echo "$ADDED" | grep -qE '(pat[A-Za-z0-9]{14,}\.[a-f0-9]{20,}|gh[pous]_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{20,}|lin_api_[A-Za-z0-9]{20,}|PRIVATE KEY-----|BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|aws_secret_access_key)'; then
             echo "" >&2
             echo "✗ pre-commit: credential pattern detected in staged hunk" >&2
             echo "  Review your changes with: git diff --cached" >&2

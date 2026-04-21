@@ -22,6 +22,17 @@ See PLAN.md for weekly theme. See ROADMAP.md for horizon.
 - [x] `repo-brain/README.md` → redirect stub
 - [x] Grep proprietary project names across public directories; remove anything found (done 2026-04-21 — only `log.md` and this TODO line retain the terms, both intentionally self-referential)
 
+### Priority 2b — swap cockpit backend from Airtable to Linear (done 2026-04-21)
+
+- [x] Extract shared parsers into `tools/ticket_parsers.py` (no-op refactor of `airtable_sync.py`)
+- [x] Implement `tools/linear_sync.py` (GraphQL, stdlib-only; init/push/verify/status verbs)
+- [x] Add `tools/linear.env.example`; gitignore `tools/linear.env`
+- [x] Update `.githooks/pre-commit` to call `ticket_parsers.py validate`
+- [x] Update `.githooks/post-commit` to push to Linear (fallback to Airtable for legacy engagements)
+- [x] Update `airtable_sync.py` + `airtable.env.example` with deprecation notes
+- [x] Update docs: `README.md`, `ARCHITECTURE.md`, `GETTING_STARTED.md`, `CLAUDE.md`, `onboard-codebase/SKILL.md`
+- [ ] Smoke-test end-to-end: `init` + `push` + `verify` against a real Linear workspace (blocked on API key)
+
 ### Priority 3 — Keycloak case + hero showcase
 
 - [ ] Clone `keycloak/keycloak`, pin a stable recent commit SHA

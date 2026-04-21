@@ -2,21 +2,22 @@
 """orchestrator.py — Single entry point for engagement ticket operations.
 
 This is the **protocol** for the engagement's machine truth. Git is the authoritative
-ledger of ticket IDs and engagement state; Airtable is the human cockpit view layer;
-this script is the only supported way to create, classify, and sync tickets.
+ledger of ticket IDs and engagement state; Linear is the team cockpit view layer
+(Airtable is supported as a legacy alternative); this script is the only supported
+way to create, classify, and sync tickets.
 
 The core problem this solves: multiple Claude Code terminals can work on the engagement
 simultaneously (infra session + drafting session + future codebase sessions). Direct
 markdown writes to tickets/ would race on ID allocation, corrupt git history, and produce
-Airtable conflicts. The orchestrator serializes ticket creation via `fcntl.flock` on a
-lock file at the repo root, allocates IDs by inspecting git history, validates files
-before commit, and runs Airtable sync via the existing airtable_sync.py.
+cockpit-sync conflicts. The orchestrator serializes ticket creation via `fcntl.flock`
+on a lock file at the repo root, allocates IDs by inspecting git history, validates
+files before commit, and relies on the post-commit hook to sync to Linear (or Airtable).
 
 Subcommands:
     new <prefix> <type> "<title>"      Atomically allocate next ID, create ticket, commit, push
     triage                             Walk triage/ folder, run 4-surface checks, classify or report
-    sync                               Full sync: local changes → git commit → Airtable push → git push
-    status                             Report state across git + tickets + Airtable + Phase 1 session
+    sync                               Full sync: local changes → git commit → cockpit push → git push
+    status                             Report state across git + tickets + cockpit + Phase 1 session
     prehook                            Internal — called at the start of every other command
 
 Prehook behavior: if the last triage sweep was > 30 minutes ago, run one automatically
@@ -27,10 +28,10 @@ Locking: `fcntl.flock` on `.ticket-lock` at the repo root. Blocking (waits up to
 Multi-terminal safety depends on all sessions using this orchestrator, not writing to
 tickets/ directly.
 
-Security: this script reads `tools/airtable.env` via airtable_sync (which validates
-that file exists and has real values, not placeholders). It never prints credentials.
-Pre-commit hook (.githooks/pre-commit) runs a credential-pattern grep before allowing
-any commit to land.
+Security: the backend sync scripts (linear_sync.py / airtable_sync.py) read credentials
+from their own .env files which are gitignored. This script never reads credentials
+directly. Pre-commit hook (.githooks/pre-commit) runs a credential-pattern grep before
+allowing any commit to land.
 """
 
 from __future__ import annotations
@@ -48,12 +49,13 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 
-# ─── Paths (absolute, same rules as airtable_sync.py) ───────────────────────────
+# ─── Paths (absolute, same rules as the sync backends) ──────────────────────────
 ENGAGEMENT_ROOT = Path(__file__).resolve().parent.parent
 TICKETS_DIR = ENGAGEMENT_ROOT / "tickets"
 TEMPLATE_FILE = TICKETS_DIR / "TEMPLATE.md"
 MEMORY_DIR = ENGAGEMENT_ROOT / "memory"
 TOOLS_DIR = ENGAGEMENT_ROOT / "tools"
+LINEAR_SYNC = TOOLS_DIR / "linear_sync.py"
 AIRTABLE_SYNC = TOOLS_DIR / "airtable_sync.py"
 STATUS_FILE = ENGAGEMENT_ROOT / "PHASE-1-STATUS.md"
 LOCK_FILE = ENGAGEMENT_ROOT / ".ticket-lock"
@@ -63,7 +65,7 @@ PREHOOK_INTERVAL_SEC = 30 * 60  # 30 min between auto-triage sweeps
 LOCK_WAIT_SEC = 30  # how long to wait for the lock before giving up
 
 
-# ─── Enums (kept in sync with airtable_sync.py) ─────────────────────────────────
+# ─── Enums (kept in sync with ticket_parsers.py) ────────────────────────────────
 TICKET_PREFIXES = None  # accept any prefix — factory-portable
 TICKET_TYPES = {
     "bug", "finding", "refactor", "factory-delta",
@@ -334,7 +336,7 @@ def render_ticket(
 
 # ─── Commands ───────────────────────────────────────────────────────────────────
 def new_cmd(args: argparse.Namespace) -> None:
-    """Atomically create a new ticket: allocate ID, write file, commit, push to Airtable.
+    """Atomically create a new ticket: allocate ID, write file, commit, post-commit hook handles cockpit push.
 
     Blocks on the lock file; releases on exit. All other terminals wait.
     """
@@ -385,7 +387,7 @@ def new_cmd(args: argparse.Namespace) -> None:
             sha = git_commit([dest], commit_msg)
             log(f"committed: {sha}")
 
-            # Airtable push is handled by .githooks/post-commit automatically
+            # Cockpit push is handled by .githooks/post-commit automatically
             # when tickets/ or memory/ change. We don't push here explicitly to
             # avoid doubling the API call (the hook already ran by the time
             # git_commit returned).
@@ -478,7 +480,7 @@ def _triage_one(path: Path) -> None:
 
 
 def sync_cmd() -> None:
-    """Full sync: commit any pending local changes + Airtable push + git push.
+    """Full sync: commit any pending local changes + cockpit push + git push.
 
     This is the recovery command if something got out of sync — it re-stages
     everything that's tracked-but-modified, commits it, and pushes everywhere.
@@ -513,9 +515,9 @@ def sync_cmd() -> None:
     else:
         log("Git is clean — nothing to commit.")
 
-    # 2. Airtable push
-    header("Airtable push")
-    _run_airtable("push")
+    # 2. Cockpit push (Linear preferred, Airtable fallback)
+    header("Cockpit push")
+    _run_cockpit("push")
 
     # 3. Git push (if remote exists)
     if git_remote_exists():
@@ -529,7 +531,7 @@ def sync_cmd() -> None:
 
 
 def status_cmd() -> None:
-    """Report state across git, tickets, Airtable, Phase 1 session."""
+    """Report state across git, tickets, cockpit (Linear/Airtable), Phase 1 session."""
     header("Status")
 
     # Git
@@ -591,24 +593,38 @@ def status_cmd() -> None:
             if "Status:" in ln or "Last update:" in ln:
                 log(f"Phase 1:   {ln.strip().strip('*').strip()}")
 
-    # Airtable (only if credentials are present — don't fail if not set up)
-    env_file = TOOLS_DIR / "airtable.env"
-    if env_file.exists() and "pat<" not in env_file.read_text():
-        header("Airtable")
-        _run_airtable("verify")
+    # Cockpit (Linear preferred, Airtable fallback — only runs if configured)
+    linear_env = TOOLS_DIR / "linear.env"
+    airtable_env = TOOLS_DIR / "airtable.env"
+    if LINEAR_SYNC.exists() and linear_env.exists() and "lin_api_<" not in linear_env.read_text(errors="replace"):
+        header("Linear")
+        _run_cockpit("verify")
+    elif AIRTABLE_SYNC.exists() and airtable_env.exists() and "pat<" not in airtable_env.read_text(errors="replace"):
+        header("Airtable (legacy)")
+        _run_cockpit("verify")
 
 
-def _run_airtable(subcommand: str) -> None:
-    """Delegate to airtable_sync.py with the given subcommand."""
-    if not AIRTABLE_SYNC.exists():
-        log(f"  (airtable_sync.py missing — skipping {subcommand})")
+def _run_cockpit(subcommand: str) -> None:
+    """Delegate to the configured cockpit backend.
+
+    Prefers linear_sync.py when linear.env is configured; falls back to
+    airtable_sync.py for engagements still on the legacy Airtable backend.
+    """
+    linear_env = TOOLS_DIR / "linear.env"
+    airtable_env = TOOLS_DIR / "airtable.env"
+
+    script: Path | None = None
+    if LINEAR_SYNC.exists() and linear_env.exists() and "lin_api_<" not in linear_env.read_text(errors="replace"):
+        script = LINEAR_SYNC
+    elif AIRTABLE_SYNC.exists() and airtable_env.exists() and "pat<" not in airtable_env.read_text(errors="replace"):
+        script = AIRTABLE_SYNC
+
+    if script is None:
+        log(f"  (no cockpit backend configured — skipping {subcommand})")
         return
-    env_file = TOOLS_DIR / "airtable.env"
-    if not env_file.exists() or "pat<" in env_file.read_text(errors="replace"):
-        log(f"  (airtable.env not configured — skipping {subcommand})")
-        return
+
     result = subprocess.run(
-        [sys.executable, str(AIRTABLE_SYNC), subcommand],
+        [sys.executable, str(script), subcommand],
         cwd=str(ENGAGEMENT_ROOT),
         capture_output=True,
         text=True,
@@ -619,7 +635,7 @@ def _run_airtable(subcommand: str) -> None:
     if result.returncode != 0:
         if result.stderr:
             log(f"  stderr: {result.stderr.strip()}")
-        die(f"airtable_sync.py {subcommand} failed (rc={result.returncode})")
+        die(f"{script.name} {subcommand} failed (rc={result.returncode})")
 
 
 # ─── Argument parser ────────────────────────────────────────────────────────────
@@ -648,17 +664,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_new.add_argument("--tags", nargs="*", default=[], help="Space-separated tags")
     p_new.add_argument("--linked", nargs="*", default=[], help="Linked ticket IDs")
     p_new.add_argument("--problem", default="", help="Initial Problem section text")
-    p_new.add_argument("--no-commit", action="store_true", help="Write file but skip git commit (Airtable push is also skipped since it's driven by the commit hook)")
-    p_new.add_argument("--no-push", action="store_true", help="Skip git push to origin (commit still happens, post-commit hook still pushes to Airtable)")
+    p_new.add_argument("--no-commit", action="store_true", help="Write file but skip git commit (cockpit push is also skipped since it's driven by the commit hook)")
+    p_new.add_argument("--no-push", action="store_true", help="Skip git push to origin (commit still happens, post-commit hook still pushes to cockpit)")
 
     # triage
     sub.add_parser("triage", help="Run the 4-surface triage sweep on tickets/triage/")
 
     # sync
-    sub.add_parser("sync", help="Full sync: commit local changes + Airtable push + git push")
+    sub.add_parser("sync", help="Full sync: commit local changes + cockpit push + git push")
 
     # status
-    sub.add_parser("status", help="Report state across git, tickets, Airtable, Phase 1")
+    sub.add_parser("status", help="Report state across git, tickets, cockpit, Phase 1")
 
     return p
 

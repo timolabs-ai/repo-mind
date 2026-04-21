@@ -1,4 +1,5 @@
 tools/airtable.env
+tools/linear.env
 .ticket-lock
 .last_triage
 .DS_Store

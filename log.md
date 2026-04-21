@@ -31,6 +31,17 @@ See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md fo
 - First git commit of the public baseline: `a29b1b6 feat: public baseline — skills + engagement template + OSS case study schedule`.
 - Local commit only — remote push, visibility flip, Pages setup, and the full `/build-llm-wiki` tranche require your authorization.
 
+## 2026-04-21 (later — Linear integration)
+
+- Added `tools/linear_sync.py` (GraphQL, stdlib-only): `init` (team + workflow states + labels + per-engagement Project), `push` (upsert Issues by title-prefix), `verify`, `status`. ~470 LOC.
+- Extracted `parse_ticket/parse_memory/parse_decision` into `tools/ticket_parsers.py` so both Linear and Airtable sync import the same parsers. `airtable_sync.py` refactored (698 → 475 lines, zero behavior change).
+- Added `tools/linear.env.example`; gitignored `tools/linear.env`.
+- Pre-commit hook now calls `ticket_parsers.py validate` (backend-agnostic). Post-commit hook prefers `linear_sync.py push`; falls back to `airtable_sync.py push` for legacy engagements.
+- `airtable_sync.py` + `airtable.env.example` marked deprecated (retained for pre-2026-04-21 engagements).
+- Team model: one shared Linear team `RM` ("repo-mind"); each engagement becomes a Project inside it. Push-only v1 (git is truth; Linear edits overwrite on next commit).
+- Docs updated: README four-surfaces (Airtable → Linear), ARCHITECTURE four-surfaces + skill references, GETTING_STARTED step 2 rewritten, onboard-codebase SKILL Step 7, engagement-template CLAUDE.md.
+- Blocked on smoke test: needs a Linear API key to run `init`/`push`/`verify` end-to-end.
+
 ## 2026-04-21 (later — repo flipped public)
 
 - Renamed product `llm-wiki-factory` → `repo-mind` across 13 files (27 string occurrences). Directory name already matched.

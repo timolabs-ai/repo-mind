@@ -7,11 +7,13 @@ How the pipeline actually works. Read after `GETTING_STARTED.md` if you want to 
 Any engagement touches four surfaces:
 
 - **Git** (machine truth) — every ticket, decision, memory, and paper update is a commit. Ticket IDs are allocated from git history. Nothing can be lost or disputed.
-- **Airtable** (human cockpit) — visual dashboard auto-populated from git. Filter by severity, type, status. Not authoritative — if Airtable and git disagree, git wins.
+- **Linear** (team cockpit) — GraphQL-backed board auto-populated from git. Workflow states, labels, priorities, assignees — the team works issues in Linear; Linear edits get overwritten on the next commit. Push-only v1: if Linear and git disagree, git wins.
 - **File system** (editing) — the wiki lives as markdown files in a directory tree. Edit in any editor (Obsidian, VSCode, etc.). Wiki links work across papers.
 - **MkDocs** (optional publish) — turns the wiki into a searchable static site for client delivery.
 
-Git owns the truth. Airtable owns the view. Editor edits. MkDocs publishes.
+Git owns the truth. Linear owns the view. Editor edits. MkDocs publishes.
+
+*Airtable is supported as a legacy backend (`tools/airtable_sync.py`) for engagements bootstrapped before 2026-04-21. New engagements default to Linear.*
 
 ## The three Skills
 
@@ -71,14 +73,16 @@ The cockpit doesn't write anything. It routes.
 When `/onboard-codebase` bootstraps a new engagement, it copies `skills/onboard-codebase/engagement-template/` to the target location. The template contains:
 
 - `tools/orchestrator.py` — ticket allocation, triage, sync orchestration. Uses `fcntl.flock` for multi-terminal safety. Path-parameterized via `__file__` — works from any location.
-- `tools/airtable_sync.py` — push-only markdown → Airtable mirror. Three tables: Tickets, Decisions, Memory.
-- `tools/airtable.env.example` — placeholder credentials; rename to `airtable.env` after filling in.
+- `tools/linear_sync.py` — push-only markdown → Linear mirror. One team + Projects per engagement; three issue categories (tickets, decisions, memory).
+- `tools/ticket_parsers.py` — backend-agnostic parsers for tickets/memory/decisions. Imported by `linear_sync.py`; also exposes a `validate` CLI used by the pre-commit hook.
+- `tools/linear.env.example` — placeholder credentials; rename to `linear.env` after filling in.
+- `tools/airtable_sync.py` + `tools/airtable.env.example` — legacy Airtable backend (deprecated 2026-04-21; retained for pre-existing engagements).
 - `.githooks/pre-commit` — validates parsers + scans for staged credentials.
-- `.githooks/post-commit` — auto-pushes to Airtable when tickets/ or memory/ change.
+- `.githooks/post-commit` — auto-pushes to Linear (or Airtable, if that's still configured) when tickets/ or memory/ change.
 - `tickets/{open,triage,resolved,decisions}/` — four lifecycle buckets.
 - `tickets/TEMPLATE.md` — the standard ticket format.
 - `memory/TEMPLATE.md` — the standard memory format.
-- `.gitignore` — blocks `tools/airtable.env` at the top (double-guard).
+- `.gitignore` — blocks `tools/linear.env` + `tools/airtable.env` at the top (double-guard).
 
 ## The ticket lifecycle
 
@@ -139,6 +143,6 @@ Same analytical density (6 findings, 5 recommendations per tranche) with steadil
 
 ## Scaling beyond one codebase
 
-Each codebase gets its own wiki + engagement. Airtable bases can be per-codebase (Q-005 decision: full isolation). Ticket prefixes differentiate across shared bases (if that pattern is preferred).
+Each codebase gets its own wiki + engagement. Linear uses a single shared team (`RM`) with a Project per engagement — cross-engagement reporting is easy, and the team's workflow states/labels are defined once. For legacy Airtable engagements, per-codebase bases are still supported (Q-005 decision: full isolation).
 
 The Skills install once per operator. They work on any codebase.

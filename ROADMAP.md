@@ -49,7 +49,7 @@ Validated on reference engagements (proprietary, non-public). Public proof comes
 - 15-20 engagements across 8+ stacks
 - Community plugins: 3rd-party contributors shipping stack-packs (Rails, Phoenix, Laravel, Svelte)
 - `ai_showcase/` becomes a standalone viewer — anyone can run `lwf showcase` and get a polished SPA from their wiki
-- Airtable integration optional; defaults to git-only for OSS simplicity
+- Linear integration is the default team cockpit; Airtable remains as a legacy alternative
 - Self-serve mode: a non-expert can run all 3 skills end-to-end without touching code
 - First hosted tier if signal warrants: cloud-hosted showcase viewer + team dashboards at $X/month
 

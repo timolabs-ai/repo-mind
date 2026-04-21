@@ -4,7 +4,9 @@
 # Three jobs:
 #   1. Append a JOURNAL.md entry (event log — the communication channel with an
 #      observer watching via `git fetch` on a separate machine/terminal).
-#   2. Sync tickets/memory changes to Airtable (cockpit stays current).
+#   2. Sync tickets/memory changes to the configured cockpit (Linear by default;
+#      Airtable fallback if tools/linear_sync.py is not present — supports
+#      pre-2026-04-21 engagements).
 #   3. Auto-push to origin if a remote is configured (so the observer can see it).
 #
 # Commits always succeed first — every step here is advisory. If any step fails,
@@ -47,19 +49,32 @@ echo "- \`$TS\` \`$HASH\` [$FILES files] — $SUBJECT" >> "$ROOT/JOURNAL.md"
 # For now: leave it unstaged; a subsequent commit (like the Airtable sync
 # artifacts or a next ticket) will sweep it in.
 
-# ─── 2. Airtable push (only if tickets/memory changed) ────────────────────
+# ─── 2. Cockpit push (only if tickets/memory changed) ────────────────────
 CHANGED="$(git diff-tree --no-commit-id --name-only -r HEAD 2>/dev/null || true)"
 if echo "$CHANGED" | grep -qE '^(tickets/|memory/)'; then
     if [ -z "$PYTHON" ]; then
-        echo "  (post-commit: python3 not found, skipping Airtable sync)" >&2
-    elif [ ! -f "$ROOT/tools/airtable_sync.py" ]; then
-        echo "  (post-commit: airtable_sync.py missing, skipping)" >&2
-    else
+        echo "  (post-commit: python3 not found, skipping cockpit sync)" >&2
+    elif [ -f "$ROOT/tools/linear_sync.py" ]; then
+        # Preferred: Linear (default for new engagements from 2026-04-21).
+        ENV_FILE="$ROOT/tools/linear.env"
+        if [ ! -f "$ENV_FILE" ] || grep -q '^LINEAR_API_KEY=lin_api_<' "$ENV_FILE" 2>/dev/null; then
+            echo "  (post-commit: linear.env not configured, skipping push)" >&2
+        else
+            echo "→ post-commit: tickets/ or memory/ changed — pushing to Linear" >&2
+            if "$PYTHON" "$ROOT/tools/linear_sync.py" push 2>&1 | sed 's/^/  /' >&2; then
+                echo "✓ post-commit: Linear push complete" >&2
+            else
+                echo "⚠  post-commit: Linear push failed (commit still landed)" >&2
+                echo "   Retry with: python3 tools/linear_sync.py push" >&2
+            fi
+        fi
+    elif [ -f "$ROOT/tools/airtable_sync.py" ]; then
+        # Fallback: pre-2026-04-21 engagements that still use Airtable.
         ENV_FILE="$ROOT/tools/airtable.env"
         if [ ! -f "$ENV_FILE" ] || grep -q '^AIRTABLE_PAT=pat<' "$ENV_FILE" 2>/dev/null; then
             echo "  (post-commit: airtable.env not configured, skipping push)" >&2
         else
-            echo "→ post-commit: tickets/ or memory/ changed — pushing to Airtable" >&2
+            echo "→ post-commit: tickets/ or memory/ changed — pushing to Airtable (legacy)" >&2
             if "$PYTHON" "$ROOT/tools/airtable_sync.py" push 2>&1 | sed 's/^/  /' >&2; then
                 echo "✓ post-commit: Airtable push complete" >&2
             else
@@ -67,6 +82,8 @@ if echo "$CHANGED" | grep -qE '^(tickets/|memory/)'; then
                 echo "   Retry with: python3 tools/airtable_sync.py push" >&2
             fi
         fi
+    else
+        echo "  (post-commit: no sync backend found, skipping)" >&2
     fi
 fi
 

@@ -49,36 +49,36 @@ When asked where engagement infra goes:
 
 Most use cases: pick (B).
 
-## 2. Fill in Airtable credentials
+## 2. Fill in Linear credentials
 
-The engagement ships with `tools/airtable.env.example`. Copy it to `tools/airtable.env` and fill in:
+The engagement ships with `tools/linear.env.example`. Copy it to `tools/linear.env` and fill in:
 
 ```
-AIRTABLE_PAT=pat.......
-AIRTABLE_BASE_ID=app.......
-AIRTABLE_TABLE_TICKETS=Tickets
-AIRTABLE_TABLE_DECISIONS=Decisions
-AIRTABLE_TABLE_MEMORY=Memory
+LINEAR_API_KEY=lin_api_........................
+LINEAR_TEAM_KEY=RM
+LINEAR_TEAM_NAME=repo-mind
+# LINEAR_PROJECT_NAME=my-engagement   # optional; defaults to cwd basename
 ```
 
-Get your PAT at [airtable.com/create/tokens](https://airtable.com/create/tokens) with scopes:
-- `data.records:read`
-- `data.records:write`
-- `schema.bases:write`
+Get your Personal API key at [linear.app/settings/api](https://linear.app/settings/api) → **Personal API keys** → **Create new**.
 
-Base ID is the first URL segment after `airtable.com/` when viewing your base.
-
-Then create the 3 tables in your base:
+The first run bootstraps the Linear workspace — creates the team (if missing), 6 workflow states (Triage / Ready / In Progress / In Review / Resolved / Closed), issue type labels, and a Project for this engagement:
 
 ```bash
-python3 tools/airtable_sync.py init
+python3 tools/linear_sync.py init
 ```
 
 Verify with:
 
 ```bash
-python3 tools/airtable_sync.py verify   # should show 0 records in each
+python3 tools/linear_sync.py verify   # counts issues per label category
 ```
+
+> **Team model:** one shared team (default `RM` / "repo-mind") holds issues across all your engagements. Each engagement becomes a **Project** inside that team. Set `LINEAR_PROJECT_NAME` to override the default (cwd basename).
+>
+> **Direction:** git → Linear only (push). Markdown files are the source of truth; Linear edits get overwritten on the next commit. Use Linear as the cockpit view, not the editor.
+>
+> **Legacy Airtable backend** — if you already have an Airtable-based engagement running, `tools/airtable_sync.py` still works. New engagements default to Linear.
 
 ## 3. Initialize git (so the hooks work)
 
@@ -93,8 +93,8 @@ git commit -m "bootstrap: engagement root"
 ```
 
 The hooks:
-- **pre-commit**: validates all ticket/memory/decision files parse cleanly + scans for staged credentials
-- **post-commit**: auto-pushes to Airtable when tickets/ or memory/ change
+- **pre-commit**: validates all ticket/memory/decision files parse cleanly (via `tools/ticket_parsers.py validate`) + scans for staged credentials (Linear API keys, PATs, private keys)
+- **post-commit**: auto-pushes to Linear when `tickets/` or `memory/` change (falls back to Airtable if that's the backend configured)
 
 ## 4. First tranche — run /build-llm-wiki
 
@@ -139,7 +139,9 @@ The cockpit reads your engagement state, shows a 4-bullet radar sweep, and propo
 ## Troubleshooting
 
 - **`orchestrator.py` throws "ENGAGEMENT_ROOT not found":** you're running it outside an engagement dir. `cd` into your wiki folder first.
-- **Airtable push fails (403):** PAT scopes. Check you have `schema.bases:write` for init and `data.records:write` for push.
+- **Linear push fails (401/403):** API key is invalid, expired, or points at the wrong workspace. Re-check `tools/linear.env` and regenerate the key at [linear.app/settings/api](https://linear.app/settings/api).
+- **Linear push fails (team not found):** `LINEAR_TEAM_KEY` in `linear.env` doesn't match any team. Run `python3 tools/linear_sync.py init` to create it.
+- **Legacy Airtable push fails (403):** PAT scopes. Check you have `schema.bases:write` for init and `data.records:write` for push.
 - **`npx repomix` first-run is slow:** it's installing. Subsequent runs use the cache.
 - **JavaLens not triggering:** check `JAVA_HOME` in `.mcp.json` points to a valid JDK install. `brew install openjdk@21` if needed.
 

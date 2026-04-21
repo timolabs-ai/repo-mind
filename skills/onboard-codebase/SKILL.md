@@ -157,15 +157,15 @@ ls <wiki-dir>/tools/orchestrator.py <wiki-dir>/tickets <wiki-dir>/memory 2>/dev/
 cp -R ~/.claude/skills/onboard-codebase/engagement-template/. <chosen-target>/
 chmod +x <chosen-target>/tools/*.py
 chmod +x <chosen-target>/.githooks/*
-cp <chosen-target>/tools/airtable.env.example <chosen-target>/tools/airtable.env
+cp <chosen-target>/tools/linear.env.example <chosen-target>/tools/linear.env
 ```
 
 Tell the user explicitly:
 - "Engagement infra copied to `<chosen-target>/`."
-- "Tools (`orchestrator.py`, `airtable_sync.py`) are path-parameterized via `__file__` — they work from their new home without edits."
-- "Edit `<chosen-target>/tools/airtable.env` with your PAT + base ID before running any sync. The example file has placeholders."
+- "Tools (`orchestrator.py`, `linear_sync.py`, `ticket_parsers.py`) are path-parameterized via `__file__` — they work from their new home without edits."
+- "Edit `<chosen-target>/tools/linear.env` with your Linear API key + team key before running any sync. The example file has placeholders. (Legacy: `tools/airtable.env` is still supported for Airtable-backed engagements.)"
 - "Run `cd <chosen-target> && git init && git config user.name ... && git config user.email ... && git config core.hooksPath .githooks` to activate git + the hooks — or integrate with an existing parent repo at your discretion."
-- "After airtable.env is filled: `python3 <chosen-target>/tools/airtable_sync.py init` creates the 3 Airtable tables."
+- "After linear.env is filled: `python3 <chosen-target>/tools/linear_sync.py init` creates the Linear team (if missing), workflow states, labels, and this engagement's Project."
 
 **On (C):** skip. Record in the pre-flight that engagement infra was not created.
 

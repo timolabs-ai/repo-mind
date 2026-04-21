@@ -1,6 +1,6 @@
 ---
 name: cockpit
-description: Front door of the knowledge-base-for-a-codebase system. Greets the user, detects the engagement from cwd, reads live state (git, tickets, Airtable, papers), shows what problems this system solves (collaboration, time, productivity, audit, growing KB), and leads them step-by-step to their next action. Works in any engagement that follows the factory layout.
+description: Front door of the knowledge-base-for-a-codebase system. Greets the user, detects the engagement from cwd, reads live state (git, tickets, Linear, papers), shows what problems this system solves (collaboration, time, productivity, audit, growing KB), and leads them step-by-step to their next action. Works in any engagement that follows the factory layout.
 argument-hint: (no arguments — just invoke from an engagement root)
 allowed-tools: Bash, Read, Glob, Grep, AskUserQuestion
 ---
@@ -131,7 +131,7 @@ Pick ONE recommended path based on state. Offer 2-3 alternatives. Use AskUserQue
 - **Alternative 2:** Onboard another codebase (`/onboard-codebase <path>`)
 
 **If the user is brand new to the engagement** (no recent commits by them):
-- **Recommended:** Guided tour — walk through git → Airtable → wiki → source
+- **Recommended:** Guided tour — walk through git → Linear → wiki → source
 - **Alternative 1:** Open the engagement's `cockpit.html` if it exists
 - **Alternative 2:** Validate a critical bug (pick one, walk through)
 
@@ -161,10 +161,10 @@ Guide every step. Don't assume they know commands, file paths, or conventions.
 Walk through 6 stations. At each: run the command, show output, explain, pause for questions.
 
 1. **Git — the ledger:** `git log --oneline -10` from `$ENGAGEMENT_ROOT`. Show `ls tickets/open/ | head`, read one ticket to demo the format, read one decision from `tickets/decisions/`.
-2. **Airtable — the cockpit:** Open Airtable base in browser (URL from `tools/airtable.env`). Walk through filters: severity=critical, type=bug, type=question.
+2. **Linear — the team cockpit:** Open the Linear workspace in a browser. Filter by this engagement's Project (name derived from cwd); walk through workflow views by severity (priority=1/2), type label (`type:bug`, `type:question`, `type:decision`, `type:memory`). Legacy: if the engagement uses Airtable, open its base URL from `tools/airtable.env` instead.
 3. **Wiki — the knowledge base:** Find the papers dir (could be `$ENGAGEMENT_ROOT/papers/` or a sibling wiki). Start MkDocs if configured. Navigate one paper's Findings.
 4. **Source + AI tools:** `cd` to the codebase root (from `.mcp.json` or by asking user), open Claude Code — MCP auto-loads. Ask an architectural question to demonstrate the KB in action.
-5. **Orchestrator:** Create a test ticket via `python3 tools/orchestrator.py new <prefix> observation "cockpit tour test" --severity low`, watch it sync to Airtable, then delete it.
+5. **Orchestrator:** Create a test ticket via `python3 tools/orchestrator.py new <prefix> observation "cockpit tour test" --severity low`, watch it sync to Linear (post-commit hook fires automatically), then delete it.
 6. **Presentations:** `ls` the engagement's presentation dir if it exists; otherwise explain the factory's templates.
 
 ### Path: Validate a critical bug
@@ -210,7 +210,7 @@ After the user completes their chosen action, summarize briefly and offer the ne
 
 Examples:
 - "Validated the bug. Severity confirmed critical. Next: want to validate another, or move to interview questions?"
-- "Airtable tour complete. Next: open the papers site, or pick a ticket?"
+- "Linear tour complete. Next: open the papers site, or pick a ticket?"
 - "New codebase onboarded at `<path>`. MCP wired, wiki dir created. Next: `cd <wiki-path> && claude` then `/build-llm-wiki .`"
 
 ---
@@ -229,7 +229,7 @@ Examples:
 ## When to decline
 
 - If `$ENGAGEMENT_ROOT` couldn't be detected (user is outside any engagement), print the message from Step 0 and stop.
-- If `tools/orchestrator.py` fails (e.g., missing Python, broken Airtable credentials), report the failure and suggest the user check `tools/airtable.env` or `python3 --version`.
+- If `tools/orchestrator.py` fails (e.g., missing Python, broken Linear credentials), report the failure and suggest the user check `tools/linear.env` (or `tools/airtable.env` for legacy engagements) or `python3 --version`.
 - If git reports a dirty state with unexpected files, surface it before proceeding.
 
 ---
