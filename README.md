@@ -194,12 +194,14 @@ Git owns truth. Linear owns view. Editor edits. MkDocs publishes.
 
 ---
 
-## Architecture · Roadmap · Daily plan
+## Docs · Knowledge base · Architecture · Roadmap
 
+- [**documentation/how-to-use.md**](./documentation/how-to-use.md) — end-to-end user guide (install, first tranche, Linear, re-running, troubleshooting)
+- [**knowledgebase/**](./knowledgebase/) — curated patterns, recipes, FAQ, glossary, architectural decisions
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — pipeline, ticket lifecycle, memory lifecycle, compounding claim
+- [GETTING_STARTED.md](./GETTING_STARTED.md) — 10-minute cold-start walkthrough
 - [ROADMAP.md](./ROADMAP.md) — 3 / 6 / 12 / 24-month horizons
 - [PLAN.md](./PLAN.md) — current month's active plan
-- [GETTING_STARTED.md](./GETTING_STARTED.md) — full walkthrough from cold install to first paper
 
 ---
 
