@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ENGAGEMENT_NAME}} — Guided Handoff Tour</title>
+<link rel="stylesheet" href="../framework/framework.css">
+<style>
+/* Station-specific additions to the base framework */
+.station { font-size: .7rem; color: var(--green); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: .4em; opacity: .7; }
+.do { background: var(--card); border-left: 3px solid var(--green); border-radius: 0 7px 7px 0; padding: .7em 1.1em; text-align: left; max-width: 62ch; margin: .4em 0; }
+.do h4 { font-size: .82rem; font-weight: 700; color: var(--green); margin-bottom: .15em; }
+.do p { font-size: .78rem; max-width: none; color: var(--muted); }
+.see { background: var(--card); border-left: 3px solid var(--blue); border-radius: 0 7px 7px 0; padding: .7em 1.1em; text-align: left; max-width: 62ch; margin: .4em 0; }
+.see h4 { font-size: .82rem; font-weight: 700; color: var(--blue); margin-bottom: .15em; }
+.see p { font-size: .78rem; max-width: none; color: var(--muted); }
+.why { background: transparent; border-left: 3px solid var(--coral); border-radius: 0; padding: .5em 1em; text-align: left; max-width: 56ch; margin: .4em 0; }
+.why p { font-size: .78rem; max-width: none; color: var(--coral); font-style: italic; }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ═══════════════ INTRO ═══════════════ -->
+<div class="slide active" data-slide="1">
+  <p style="color:var(--green);font-size:.85rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.8em">
+    Guided Tour
+  </p>
+  <h1>Claude Code<br>Walks You Through</h1>
+  <p>Open this deck side-by-side with your terminal. Each station tells you what to type, what you'll see, and why it matters.</p>
+  <p style="margin-top:.8em;color:var(--text);font-weight:600;">{{N}} stations. ~{{MINUTES}} minutes. After this, you own the system.</p>
+  <p class="footer">{{Author}} &nbsp;|&nbsp; {{Org}} &nbsp;|&nbsp; {{Date}}</p>
+</div>
+
+<div class="slide" data-slide="2">
+  <div class="sn">Before you start</div>
+  <h2>What you need open</h2>
+  <div class="g2">
+    <div class="bx" style="border-left:3px solid var(--green);">
+      <div class="bt">This deck</div>
+      <div class="bs">Keep this browser window on one side. Follow stations in order.</div>
+    </div>
+    <div class="bx" style="border-left:3px solid var(--coral);">
+      <div class="bt">Terminal</div>
+      <div class="bs">You'll open Claude Code from the terminal. It becomes your guide.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STATION TEMPLATE ═══════════════ -->
+<!-- Duplicate this station pattern for each of your tour stops. -->
+<div class="slide" data-slide="3">
+  <div class="station">Station 1 of {{N}}</div>
+  <h2>{{What this station does}}</h2>
+  <div class="do">
+    <h4>Type in your terminal:</h4>
+    <p><code>{{exact-command-to-paste}}</code></p>
+  </div>
+  <div class="see">
+    <h4>You'll see:</h4>
+    <p>{{What the output looks like, in plain language.}}</p>
+  </div>
+  <div class="why"><p>{{Why this matters — what it proves, what's now unlocked.}}</p></div>
+</div>
+
+<!-- Add more stations by duplicating the block above. -->
+
+<!-- ═══════════════ CLOSING ═══════════════ -->
+<div class="slide" data-slide="4">
+  <h1 style="color:var(--green);">You're onboarded.</h1>
+  <p>{{Recap what they now know. Give the first real task.}}</p>
+  <p style="margin-top:1em;color:var(--coral);font-weight:600;">{{Call to action — what's next after the tour}}</p>
+  <p class="footer">{{Author}} &nbsp;|&nbsp; {{Org}} &nbsp;|&nbsp; {{Date}}</p>
+</div>
+
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter">1 / 4</div>
+
+<script src="../framework/framework.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# log — repo-mind
+
+Chronological event log. 2-line entries, daily. Active notebook, not archive.
+
+See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md for horizon.
+
+---
+
+## 2026-04-21 (Tuesday)
+
+- DIRECTION set: repo-mind is the product, repo-brain gets absorbed. ROADMAP.md + PLAN.md + TODO.md + this log.md created.
+- Next: Week 1 Priority 1 — rewrite README, flip repo public, add LICENSE + topics.
+
+## 2026-04-21 (continued)
+
+- Deleted `case-studies/dms-spring.md` and `case-studies/csng-wipro-legacy.md` — proprietary, never should have been written as public artifacts.
+- Cleaned DMS / Wipro references from public-facing files (`README.md`, `case-studies/README.md`, `ROADMAP.md`, `PLAN.md`, `TODO.md`, `GETTING_STARTED.md`).
+- Added ⚠ ARCHIVE banners to `repo-brain/DIRECTION.md`, `repo-brain/POSITION.md`, `repo-brain/README.md` to prevent accidental public use.
+- Revised Month 1 plan: 4 OSS case studies (Keycloak Week 1, Langflow Week 2, Superset Week 3, Ghost Week 4) instead of team engagements.
+- Scaffolded `case-studies/spring-keycloak.md` with `{{TODO}}` placeholders waiting for the actual factory run this week.
+- Hero demo repositioned from `timolabs.github.io/dms-showcase` (impossible — proprietary data) to `timolabs.github.io/keycloak-showcase` (Apache 2.0, publishable).
+- Next: clone keycloak/keycloak, pin SHA, run /onboard-codebase + /build-llm-wiki, fill in the case study, publish the showcase.
+
+## 2026-04-21 (later — factory work done autonomously)
+
+- Cloned `keycloak/keycloak` to `/tmp/keycloak-survey/keycloak`, pinned SHA `024a9026e63fe57a48aea9e692c974356cbb43cd` (2026-04-20).
+- Surveyed SPI subsystem: 128 concrete `Spi` implementations, 530 `ProviderFactory` implementers, 12 `META-INF/services/org.keycloak.provider.Spi` registry files, 25 files using `dependsOn()`.
+- Verified 12 `file:LINE-LINE` citations against the pinned SHA (Provider.java, ProviderFactory.java, Spi.java, ProviderManager.java, DefaultProviderLoader.java, DefaultKeycloakSessionFactory.java, + 2 service registries).
+- Filled in `case-studies/spring-keycloak.md` with 5 real findings + 3 recommendations. Zero `{{TODO}}` placeholders remaining.
+- Key finding F5: Keycloak is NOT Spring Boot — it's Quarkus-based. Spring stack-pack would misfire on detection. Extend to multi-framework Java stack-pack (R1).
+- First git commit of the public baseline: `a29b1b6 feat: public baseline — skills + engagement template + OSS case study schedule`.
+- Local commit only — remote push, visibility flip, Pages setup, and the full `/build-llm-wiki` tranche require your authorization.

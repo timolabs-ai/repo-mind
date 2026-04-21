@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ENGAGEMENT_NAME}} — {{DECK_TITLE}}</title>
+<link rel="stylesheet" href="../framework/framework.css">
+<!-- Or copy framework.css inline here if distributing as a single file -->
+</head>
+<body>
+<div id="deck">
+
+<!-- ═══════════════════════ SLIDE 1 — TITLE ═══════════════════════ -->
+<div class="slide active" data-slide="1">
+  <p style="color:var(--coral);font-size:.85rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.8em">
+    {{DECK_TAG — e.g., "Client Briefing" or "For Mahesh"}}
+  </p>
+  <h1>{{Main Title}}<br>{{Subtitle}}</h1>
+  <p style="margin-top:.5em;">{{One-line framing of what this deck is about.}}</p>
+  <p class="footer">{{Author}} &nbsp;|&nbsp; {{Org}} &nbsp;|&nbsp; {{Date}}</p>
+</div>
+
+<!-- ═══════════════════════ SLIDE 2 — SECTION HEADER ═══════════════════════ -->
+<div class="slide section-header" data-slide="2">
+  <div class="sn">Section One</div>
+  <h2>{{Section Heading}}</h2>
+  <p>{{One-line section summary.}}</p>
+</div>
+
+<!-- ═══════════════════════ SLIDE 3 — METRICS ═══════════════════════ -->
+<div class="slide" data-slide="3">
+  <div class="sn">What the numbers say</div>
+  <h2>{{Heading for metrics slide}}</h2>
+  <div class="mg">
+    <div class="mi"><div class="mn">{{N}}</div><div class="ml">{{label}}</div></div>
+    <div class="mi"><div class="mn">{{N}}</div><div class="ml">{{label}}</div></div>
+    <div class="mi"><div class="mn">{{N}}</div><div class="ml">{{label}}</div></div>
+  </div>
+  <p>{{One-line interpretation of the numbers.}}</p>
+</div>
+
+<!-- ═══════════════════════ SLIDE 4 — 2×2 GRID ═══════════════════════ -->
+<div class="slide" data-slide="4">
+  <div class="sn">Layered breakdown</div>
+  <h2>{{Heading for grid slide}}</h2>
+  <div class="g2">
+    <div class="bx"><div class="bt">{{Item 1 title}}</div><div class="bs">{{description}}</div></div>
+    <div class="bx"><div class="bt">{{Item 2 title}}</div><div class="bs">{{description}}</div></div>
+    <div class="bx"><div class="bt">{{Item 3 title}}</div><div class="bs">{{description}}</div></div>
+    <div class="bx"><div class="bt">{{Item 4 title}}</div><div class="bs">{{description}}</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SLIDE 5 — CALLOUT (finding / decision) ═══════════════════════ -->
+<div class="slide" data-slide="5">
+  <h2>{{Heading for callout slide}}</h2>
+  <div class="ab red">
+    <h4>{{Critical item title}}</h4>
+    <p>{{What it is, where it lives, why it matters.}}</p>
+  </div>
+  <div class="ab orange" style="margin-top:.3em;">
+    <h4>{{Important item title}}</h4>
+    <p>{{Description.}}</p>
+  </div>
+  <div class="ab green" style="margin-top:.3em;">
+    <h4>{{Positive item title}}</h4>
+    <p>{{Description.}}</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SLIDE 6 — LIST WITH DOTS ═══════════════════════ -->
+<div class="slide" data-slide="6">
+  <h2>{{Heading for list slide}}</h2>
+  <div style="display:flex;flex-direction:column;gap:.3em;width:min(85vw,650px);text-align:left;">
+    <div class="lr"><div class="ld" style="background:var(--blue)"></div><div class="lt"><strong>{{Label}}:</strong> {{description}}</div></div>
+    <div class="lr"><div class="ld" style="background:var(--orange)"></div><div class="lt"><strong>{{Label}}:</strong> {{description}}</div></div>
+    <div class="lr"><div class="ld" style="background:var(--green)"></div><div class="lt"><strong>{{Label}}:</strong> {{description}}</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SLIDE 7 — CODE BLOCK ═══════════════════════ -->
+<div class="slide" data-slide="7">
+  <h2>{{Heading for code slide}}</h2>
+  <div class="cb">
+    <span class="g"># What this is</span><br>
+    <span class="c">$ example-command --flag value</span><br>
+    <span class="m">  output line 1</span><br>
+    <span class="m">  output line 2</span>
+  </div>
+  <p>{{Commentary on the code.}}</p>
+</div>
+
+<!-- ═══════════════════════ SLIDE 8 — CLOSING ═══════════════════════ -->
+<div class="slide" data-slide="8">
+  <h1 style="color:var(--coral);">{{Closing line — the takeaway}}</h1>
+  <p>{{Reinforcing sentence or call to action.}}</p>
+  <p class="footer">{{Author}} &nbsp;|&nbsp; {{Org}} &nbsp;|&nbsp; {{Date}}</p>
+</div>
+
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter">1 / 8</div>
+
+<script src="../framework/framework.js"></script>
+</body>
+</html>

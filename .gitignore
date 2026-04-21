@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+
+# Private examples referencing proprietary engagements
+_private/
+
+# Credentials (belt-and-suspenders; engagement dirs also block these)
+.env
+airtable.env
+*.env
+!*.env.example

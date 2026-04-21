@@ -1,0 +1,744 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Anthropic-inspired theme for MkDocs Material
+   Template from ~/.claude/skills/build-llm-wiki/templates/mkdocs-material/
+   Landed during the wiki-experiment-vanna run (2026-04-11).
+
+   Palette:      kraft cream + warm near-black + signature coral
+   Typography:   Source Serif 4 (body) + Inter (chrome) + JetBrains Mono (code)
+
+   To customize the palette, edit the CSS variables under the two
+   `[data-md-color-scheme="..."]` blocks. To change fonts, edit `font.text`
+   in mkdocs.yml and the `.md-typeset` + `.md-typeset h*` rules below.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Load Source Serif 4 (variable, optical sizing) for body prose.
+   Inter and JetBrains Mono are auto-loaded by Material via mkdocs.yml font config. */
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap');
+
+/* ─────────── Smoothing + text rendering ─────────── */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-feature-settings: "ss01" on, "cv11" on, "calt" on;
+}
+
+/* ═══════════════════════════════════════════════════
+   LIGHT MODE — Kraft paper
+   ═══════════════════════════════════════════════════ */
+[data-md-color-scheme="default"] {
+  /* Background surfaces — warm creams */
+  --md-default-bg-color:            #F5F0E8;   /* kraft */
+  --md-default-bg-color--light:     #FAF9F5;   /* card cream */
+  --md-default-bg-color--lighter:   rgba(250, 249, 245, 0.65);
+  --md-default-bg-color--lightest:  rgba(250, 249, 245, 0.3);
+
+  /* Primary foreground — warm near-black */
+  --md-default-fg-color:            #191917;
+  --md-default-fg-color--light:     #3D3B37;
+  --md-default-fg-color--lighter:   #605C57;
+  --md-default-fg-color--lightest:  #A8A5A0;
+
+  /* Header / primary chrome uses the cream so it feels continuous with content */
+  --md-primary-fg-color:            #191917;
+  --md-primary-fg-color--light:     #2A2926;
+  --md-primary-fg-color--dark:      #0F0E0D;
+  --md-primary-bg-color:            #F5F0E8;
+  --md-primary-bg-color--light:     #FAF9F5;
+
+  /* Accent — Anthropic signature coral */
+  --md-accent-fg-color:             #CC785C;
+  --md-accent-fg-color--transparent: rgba(204, 120, 92, 0.10);
+  --md-accent-bg-color:             #FAF9F5;
+  --md-accent-bg-color--light:      #F5F0E8;
+
+  /* Typeset: links + code */
+  --md-typeset-a-color:             #B8694E;
+  --md-code-bg-color:               #EDE7D8;
+  --md-code-fg-color:               #191917;
+  --md-typeset-mark-color:          rgba(204, 120, 92, 0.25);
+  --md-typeset-kbd-color:           #FAF9F5;
+  --md-typeset-kbd-border-color:    #D8D3C8;
+
+  /* Admonition tint */
+  --md-admonition-bg-color:         #FAF9F5;
+  --md-admonition-fg-color:         #191917;
+
+  /* Footer */
+  --md-footer-bg-color:             #EDE7D8;
+  --md-footer-bg-color--dark:       #E0D9C7;
+  --md-footer-fg-color:             #3D3B37;
+  --md-footer-fg-color--light:      #605C57;
+  --md-footer-fg-color--lighter:    #A8A5A0;
+}
+
+/* ═══════════════════════════════════════════════════
+   DARK MODE — Warm near-black
+   ═══════════════════════════════════════════════════ */
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color:            #1F1E1C;
+  --md-default-bg-color--light:     #2A2926;
+  --md-default-bg-color--lighter:   rgba(42, 41, 38, 0.6);
+  --md-default-bg-color--lightest:  rgba(42, 41, 38, 0.3);
+
+  --md-default-fg-color:            #F5F0E8;
+  --md-default-fg-color--light:     #D8D3CB;
+  --md-default-fg-color--lighter:   #A8A5A0;
+  --md-default-fg-color--lightest:  #605C57;
+
+  --md-primary-fg-color:            #F5F0E8;
+  --md-primary-fg-color--light:     #FAF9F5;
+  --md-primary-fg-color--dark:      #E8936F;
+  --md-primary-bg-color:            #1F1E1C;
+  --md-primary-bg-color--light:     #2A2926;
+
+  --md-accent-fg-color:             #E8936F;
+  --md-accent-fg-color--transparent: rgba(232, 147, 111, 0.15);
+
+  --md-typeset-a-color:             #E8936F;
+  --md-code-bg-color:               #2A2926;
+  --md-code-fg-color:               #F5F0E8;
+  --md-typeset-mark-color:          rgba(232, 147, 111, 0.3);
+  --md-typeset-kbd-color:           #2A2926;
+  --md-typeset-kbd-border-color:    #3D3B37;
+
+  --md-admonition-bg-color:         #2A2926;
+  --md-admonition-fg-color:         #F5F0E8;
+
+  --md-footer-bg-color:             #171614;
+  --md-footer-bg-color--dark:       #0F0E0D;
+}
+
+/* ═══════════════════════════════════════════════════
+   BODY TYPOGRAPHY — Source Serif 4 for prose
+   ═══════════════════════════════════════════════════ */
+.md-typeset {
+  font-family: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  font-size: 0.85rem;
+  line-height: 1.72;
+  letter-spacing: 0.002em;
+  font-feature-settings: "onum" on, "liga" on, "calt" on;
+}
+
+.md-typeset p {
+  margin: 1.1em 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   HEADINGS — Inter, tight tracking, editorial weight
+   ═══════════════════════════════════════════════════ */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4,
+.md-typeset h5,
+.md-typeset h6 {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-feature-settings: "ss01" on, "ss02" on, "cv11" on;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  font-size: 2.2rem;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin: 0 0 1em 0;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h2 {
+  font-weight: 650;
+  font-size: 1.55rem;
+  letter-spacing: -0.022em;
+  line-height: 1.22;
+  margin: 2.4em 0 0.7em 0;
+  padding-top: 0.4em;
+  border-top: 1px solid var(--md-default-bg-color--light);
+}
+
+[data-md-color-scheme="slate"] .md-typeset h2 {
+  border-top-color: #3D3B37;
+}
+
+.md-typeset h3 {
+  font-weight: 600;
+  font-size: 1.2rem;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+  margin: 1.9em 0 0.6em 0;
+}
+
+.md-typeset h4 {
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: -0.012em;
+  margin: 1.6em 0 0.5em 0;
+}
+
+.md-typeset h5,
+.md-typeset h6 {
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: -0.008em;
+  text-transform: none;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Permalink anchors: subtle, hover-revealed */
+.md-typeset .headerlink {
+  color: var(--md-accent-fg-color);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  margin-left: 0.35em;
+}
+
+.md-typeset h1:hover .headerlink,
+.md-typeset h2:hover .headerlink,
+.md-typeset h3:hover .headerlink,
+.md-typeset h4:hover .headerlink,
+.md-typeset h5:hover .headerlink,
+.md-typeset h6:hover .headerlink {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════
+   LINKS — warm coral with underline on hover
+   ═══════════════════════════════════════════════════ */
+.md-typeset a {
+  color: var(--md-typeset-a-color);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(204, 120, 92, 0.25);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.md-typeset a:hover {
+  color: var(--md-accent-fg-color);
+  border-bottom-color: var(--md-accent-fg-color);
+}
+
+[data-md-color-scheme="slate"] .md-typeset a {
+  border-bottom-color: rgba(232, 147, 111, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════
+   INLINE CODE + CODE BLOCKS — ledger cream
+   ═══════════════════════════════════════════════════ */
+.md-typeset code {
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  padding: 0.18em 0.4em;
+  border-radius: 4px;
+  border: 1px solid rgba(204, 120, 92, 0.18);
+  background: var(--md-code-bg-color);
+  color: var(--md-code-fg-color);
+  font-feature-settings: "liga" 0, "calt" 0; /* keep code characters distinct */
+}
+
+[data-md-color-scheme="slate"] .md-typeset code {
+  border-color: rgba(232, 147, 111, 0.2);
+}
+
+.md-typeset pre {
+  margin: 1.2em 0;
+}
+
+.md-typeset pre > code {
+  border-radius: 8px;
+  border: 1px solid rgba(204, 120, 92, 0.15);
+  padding: 1em 1.2em;
+  font-size: 0.8em;
+  line-height: 1.6;
+  display: block;
+  box-shadow: 0 1px 2px rgba(25, 25, 23, 0.04);
+}
+
+[data-md-color-scheme="slate"] .md-typeset pre > code {
+  border-color: rgba(232, 147, 111, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Highlight block (pymdownx.highlight) */
+.highlight {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════════
+   BLOCKQUOTES — coral bar, italic cream
+   ═══════════════════════════════════════════════════ */
+.md-typeset blockquote {
+  border-left: 3px solid var(--md-accent-fg-color);
+  color: var(--md-default-fg-color--light);
+  padding: 0.2em 0 0.2em 1.4em;
+  margin: 1.3em 0;
+  font-style: italic;
+  font-size: 0.97em;
+}
+
+.md-typeset blockquote p {
+  margin: 0.6em 0;
+}
+
+/* Callout blockquotes inside discussion sections (papers use these heavily) */
+.md-typeset blockquote strong:first-child {
+  font-style: normal;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* ═══════════════════════════════════════════════════
+   TABLES — ledger-style, rounded, warm headers
+   ═══════════════════════════════════════════════════ */
+.md-typeset table:not([class]) {
+  font-family: "Inter", sans-serif;
+  font-size: 0.78rem;
+  border-radius: 8px;
+  border: 1px solid rgba(204, 120, 92, 0.15);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(25, 25, 23, 0.04);
+  margin: 1.4em 0;
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) {
+  border-color: rgba(232, 147, 111, 0.15);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--md-code-bg-color);
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.003em;
+  color: var(--md-default-fg-color);
+  border-bottom: 1px solid rgba(204, 120, 92, 0.2);
+  padding: 0.75em 1em;
+}
+
+.md-typeset table:not([class]) td {
+  padding: 0.65em 1em;
+  border-top: 1px solid var(--md-default-bg-color);
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) td {
+  border-top-color: rgba(232, 147, 111, 0.08);
+}
+
+.md-typeset table:not([class]) tr:hover {
+  background: var(--md-default-bg-color);
+}
+
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) tr:hover {
+  background: rgba(232, 147, 111, 0.04);
+}
+
+/* ═══════════════════════════════════════════════════
+   HEADER — subtle, warm, flush with content
+   ═══════════════════════════════════════════════════ */
+.md-header {
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  box-shadow: 0 1px 0 rgba(25, 25, 23, 0.06);
+  transition: background 0.2s ease;
+}
+
+[data-md-color-scheme="slate"] .md-header {
+  background: var(--md-default-bg-color);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.md-header[data-md-state="shadow"] {
+  box-shadow: 0 2px 12px rgba(25, 25, 23, 0.08);
+}
+
+.md-header__title {
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: -0.015em;
+}
+
+.md-header__topic {
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════
+   TABS — top navigation (navigation.tabs)
+   ═══════════════════════════════════════════════════ */
+.md-tabs {
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  border-bottom: 1px solid rgba(204, 120, 92, 0.12);
+}
+
+[data-md-color-scheme="slate"] .md-tabs {
+  border-bottom-color: rgba(232, 147, 111, 0.15);
+}
+
+.md-tabs__link {
+  font-family: "Inter", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--md-default-fg-color--light);
+  opacity: 1;
+  transition: color 0.2s ease;
+}
+
+.md-tabs__link:hover,
+.md-tabs__link--active {
+  color: var(--md-accent-fg-color);
+}
+
+.md-tabs__link--active {
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR NAVIGATION — Inter, compact, coral hover
+   ═══════════════════════════════════════════════════ */
+.md-nav {
+  font-family: "Inter", sans-serif;
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.md-nav__title {
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--md-default-fg-color--lighter);
+}
+
+.md-nav__link {
+  color: var(--md-default-fg-color--light);
+  transition: color 0.15s ease;
+}
+
+.md-nav__link:focus,
+.md-nav__link:hover {
+  color: var(--md-accent-fg-color);
+}
+
+.md-nav__link--active,
+.md-nav__link--active:focus,
+.md-nav__link--active:hover {
+  color: var(--md-accent-fg-color);
+  font-weight: 600;
+}
+
+/* Secondary nav (page TOC on right) */
+.md-sidebar--secondary .md-nav__title {
+  color: var(--md-default-fg-color--lighter);
+}
+
+.md-sidebar--secondary .md-nav__link--active {
+  color: var(--md-accent-fg-color);
+  border-left: 2px solid var(--md-accent-fg-color);
+  padding-left: calc(0.6rem - 2px);
+}
+
+/* ═══════════════════════════════════════════════════
+   SEARCH — rounded pill, warm
+   ═══════════════════════════════════════════════════ */
+.md-search__form {
+  background: var(--md-code-bg-color);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(204, 120, 92, 0.15);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+
+[data-md-color-scheme="slate"] .md-search__form {
+  background: #2A2926;
+  box-shadow: inset 0 0 0 1px rgba(232, 147, 111, 0.15);
+}
+
+.md-search__form:hover {
+  background: var(--md-code-bg-color);
+  box-shadow: inset 0 0 0 1px rgba(204, 120, 92, 0.25);
+}
+
+[dir=ltr] .md-search__input {
+  font-family: "Inter", sans-serif;
+  color: var(--md-default-fg-color);
+}
+
+.md-search__input::placeholder {
+  color: var(--md-default-fg-color--lighter);
+}
+
+.md-search-result__meta {
+  background: var(--md-default-bg-color--light);
+  color: var(--md-default-fg-color--light);
+  border-bottom: 1px solid rgba(204, 120, 92, 0.1);
+  font-family: "Inter", sans-serif;
+}
+
+.md-search-result__link:hover {
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.md-search-result__link:hover .md-search-result__article--document .md-search-result__title,
+.md-search-result__article .md-search-result__title {
+  font-family: "Inter", sans-serif;
+  color: var(--md-default-fg-color);
+}
+
+.md-search-result mark {
+  color: var(--md-accent-fg-color);
+  background: var(--md-accent-fg-color--transparent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMONITIONS — rounded, warm left border
+   ═══════════════════════════════════════════════════ */
+.md-typeset .admonition,
+.md-typeset details {
+  font-family: "Source Serif 4", serif;
+  border-radius: 8px;
+  border: 1px solid rgba(204, 120, 92, 0.12);
+  border-left: 3px solid var(--md-accent-fg-color);
+  box-shadow: 0 1px 2px rgba(25, 25, 23, 0.04);
+  background: var(--md-admonition-bg-color);
+  margin: 1.4em 0;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .admonition,
+[data-md-color-scheme="slate"] .md-typeset details {
+  border-color: rgba(232, 147, 111, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.md-typeset .admonition-title,
+.md-typeset summary {
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  background: transparent;
+}
+
+.md-typeset .admonition-title::before,
+.md-typeset summary::before {
+  background-color: var(--md-accent-fg-color);
+}
+
+/* ═══════════════════════════════════════════════════
+   FOOTER + FOOTER NAV — warm, subtle
+   ═══════════════════════════════════════════════════ */
+.md-footer {
+  background: var(--md-footer-bg-color);
+  color: var(--md-footer-fg-color);
+  font-family: "Inter", sans-serif;
+}
+
+.md-footer-meta {
+  background: var(--md-footer-bg-color--dark);
+  font-size: 0.72rem;
+}
+
+.md-footer__title {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+}
+
+.md-footer__button {
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+
+.md-footer__button:hover {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════
+   CONTENT LAYOUT — generous, centered, book-like
+   ═══════════════════════════════════════════════════ */
+.md-main__inner {
+  margin-top: 1.2rem;
+}
+
+.md-content {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+}
+
+.md-content__inner {
+  padding-top: 0.8rem;
+  padding-bottom: 2rem;
+}
+
+.md-content__inner::before {
+  display: none; /* remove the default top spacer */
+}
+
+/* Hairline rule above footer */
+.md-content__inner > :last-child {
+  margin-bottom: 2rem;
+}
+
+/* ═══════════════════════════════════════════════════
+   BUTTONS — warm coral primary, Inter, rounded
+   ═══════════════════════════════════════════════════ */
+.md-button {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid var(--md-accent-fg-color);
+  color: var(--md-accent-fg-color);
+  transition: all 0.2s ease;
+}
+
+.md-button:hover {
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.md-button--primary {
+  background: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+  color: #FAF9F5;
+}
+
+.md-button--primary:hover {
+  background: #D97757;
+  border-color: #D97757;
+  color: #FAF9F5;
+}
+
+/* ═══════════════════════════════════════════════════
+   SCROLLBAR — warm, subtle
+   ═══════════════════════════════════════════════════ */
+html ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html ::-webkit-scrollbar-thumb {
+  background: rgba(204, 120, 92, 0.22);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html ::-webkit-scrollbar-thumb:hover {
+  background: rgba(204, 120, 92, 0.42);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+[data-md-color-scheme="slate"] html ::-webkit-scrollbar-thumb {
+  background: rgba(232, 147, 111, 0.22);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+[data-md-color-scheme="slate"] html ::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 147, 111, 0.42);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ═══════════════════════════════════════════════════
+   MISC: focus rings, selection, top button
+   ═══════════════════════════════════════════════════ */
+::selection {
+  background: var(--md-accent-fg-color);
+  color: #FAF9F5;
+}
+
+[data-md-color-scheme="slate"] ::selection {
+  background: var(--md-accent-fg-color);
+  color: #1F1E1C;
+}
+
+.md-top {
+  background: var(--md-accent-fg-color);
+  color: #FAF9F5;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(204, 120, 92, 0.35);
+}
+
+.md-top:hover {
+  background: #D97757;
+  color: #FAF9F5;
+}
+
+/* Keyboard focus: warm coral ring */
+.md-nav__link:focus-visible,
+.md-search__input:focus-visible,
+.md-tabs__link:focus-visible,
+.md-button:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+/* ═══════════════════════════════════════════════════
+   TYPOGRAPHIC FLOURISHES — drop caps optional, smart quotes
+   ═══════════════════════════════════════════════════ */
+.md-typeset hr {
+  border: none;
+  border-top: 1px solid rgba(204, 120, 92, 0.15);
+  margin: 2.5em auto;
+  width: 60%;
+}
+
+[data-md-color-scheme="slate"] .md-typeset hr {
+  border-top-color: rgba(232, 147, 111, 0.15);
+}
+
+/* Strong: slightly warmer weight */
+.md-typeset strong {
+  font-weight: 600;
+  color: var(--md-default-fg-color);
+}
+
+/* Lists: tighter leading */
+.md-typeset ul,
+.md-typeset ol {
+  margin: 1em 0;
+}
+
+.md-typeset li {
+  margin-top: 0.35em;
+}
+
+.md-typeset li > p {
+  margin: 0.45em 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   ABSTRACT + FIRST HEADING — slight editorial lift
+   ═══════════════════════════════════════════════════ */
+.md-typeset h1:first-of-type {
+  font-size: 2.4rem;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
+  margin-top: 0.2em;
+  margin-bottom: 1.2em;
+}
+
+/* ═══════════════════════════════════════════════════
+   REDUCE MOTION for accessibility
+   ═══════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

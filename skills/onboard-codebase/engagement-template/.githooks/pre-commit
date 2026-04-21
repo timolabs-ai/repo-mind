@@ -1,0 +1,64 @@
+#!/bin/bash
+# Engagement pre-commit hook
+# Validates staged content before allowing the commit to land.
+#
+# Checks:
+#   1. Parser validation: every tracked ticket / memory / decision file must
+#      parse cleanly under airtable_sync.py's markdown parsers. Otherwise the
+#      commit could create broken records that fail on Airtable sync.
+#   2. Credential scan: staged hunks are scanned for patterns that look like
+#      tokens, PATs, or private keys. Belt-and-suspenders on top of .gitignore.
+#   3. Guard file: tools/airtable.env must NEVER be staged, even if someone
+#      temporarily disabled the .gitignore or used `git add -f`.
+#
+# Exit nonzero to block the commit; zero to allow it.
+
+set -e
+
+ROOT="$(git rev-parse --show-toplevel)"
+PYTHON="$(command -v python3)"
+if [ -z "$PYTHON" ]; then
+    echo "✗ pre-commit: python3 not found on PATH" >&2
+    exit 1
+fi
+
+# ─── 1. Parser validation ──
+if [ -f "$ROOT/tools/airtable_sync.py" ]; then
+    if ! "$PYTHON" "$ROOT/tools/airtable_sync.py" status >&2; then
+        echo "" >&2
+        echo "✗ pre-commit: airtable_sync.py status reported parse errors" >&2
+        echo "  Fix the offending file(s) before committing." >&2
+        exit 1
+    fi
+fi
+
+# ─── 2. Guard: airtable.env must not be staged ──
+if git diff --cached --name-only | grep -qE '(^|/)airtable\.env$'; then
+    echo "" >&2
+    echo "✗ pre-commit: tools/airtable.env is staged — CREDENTIALS CANNOT BE COMMITTED" >&2
+    echo "  Unstage with: git reset HEAD tools/airtable.env" >&2
+    exit 1
+fi
+
+# ─── 3. Credential pattern scan on staged hunks ──
+# Exclude .githooks/ from the scan because the hooks themselves contain
+# credential-shaped regex literals (PRIVATE KEY-----, aws_secret_access_key,
+# etc.) that would self-match. Hook changes are tooling changes and should
+# be reviewed manually anyway.
+STAGED_CONTENT="$(git diff --cached --unified=0 -- . ':(exclude).githooks/' 2>/dev/null || true)"
+if [ -n "$STAGED_CONTENT" ]; then
+    # Scan only added lines (prefix '+', not '+++' for file headers)
+    ADDED="$(echo "$STAGED_CONTENT" | grep -E '^\+[^+]' || true)"
+    if [ -n "$ADDED" ]; then
+        if echo "$ADDED" | grep -qE '(pat[A-Za-z0-9]{14,}\.[a-f0-9]{20,}|gh[pous]_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{20,}|PRIVATE KEY-----|BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|aws_secret_access_key)'; then
+            echo "" >&2
+            echo "✗ pre-commit: credential pattern detected in staged hunk" >&2
+            echo "  Review your changes with: git diff --cached" >&2
+            echo "  If it's a false positive, bypass with: git commit --no-verify (NOT recommended)" >&2
+            exit 1
+        fi
+    fi
+fi
+
+echo "✓ pre-commit: parser + guard + credential scan passed" >&2
+exit 0

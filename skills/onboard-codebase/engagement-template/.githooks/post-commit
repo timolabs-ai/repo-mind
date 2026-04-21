@@ -1,0 +1,84 @@
+#!/bin/bash
+# Engagement post-commit hook
+#
+# Three jobs:
+#   1. Append a JOURNAL.md entry (event log — the communication channel with an
+#      observer watching via `git fetch` on a separate machine/terminal).
+#   2. Sync tickets/memory changes to Airtable (cockpit stays current).
+#   3. Auto-push to origin if a remote is configured (so the observer can see it).
+#
+# Commits always succeed first — every step here is advisory. If any step fails,
+# retry manually.
+
+set +e
+
+ROOT="$(git rev-parse --show-toplevel)"
+PYTHON="$(command -v python3)"
+
+# ─── 1. Append to JOURNAL.md ─────────────────────────────────────────────────
+HASH="$(git rev-parse --short HEAD)"
+SUBJECT="$(git log -1 --format='%s')"
+AUTHOR="$(git log -1 --format='%an')"
+TS="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+FILES="$(git diff-tree --no-commit-id --name-only -r HEAD 2>/dev/null | wc -l | tr -d ' ')"
+
+# Create JOURNAL.md if it doesn't exist yet
+if [ ! -f "$ROOT/JOURNAL.md" ]; then
+    cat > "$ROOT/JOURNAL.md" <<EOF
+# JOURNAL
+
+Append-only event log. Every commit appends one line (timestamp, hash, files-changed,
+subject). The operator can also flag events manually via \`tools/signal.sh "message"\`.
+
+If an observer is watching this engagement remotely, they fetch + read this file to
+see what's happening without running any other tools.
+
+---
+
+EOF
+fi
+
+# Append the event (atomic, one-line per commit)
+echo "- \`$TS\` \`$HASH\` [$FILES files] — $SUBJECT" >> "$ROOT/JOURNAL.md"
+
+# If JOURNAL.md itself was just committed, don't infinite-loop. Amend is risky
+# in hooks; instead, stage it and let the NEXT commit pick it up, OR allow a
+# follow-up commit if the operator wants to land the journal immediately.
+# For now: leave it unstaged; a subsequent commit (like the Airtable sync
+# artifacts or a next ticket) will sweep it in.
+
+# ─── 2. Airtable push (only if tickets/memory changed) ────────────────────
+CHANGED="$(git diff-tree --no-commit-id --name-only -r HEAD 2>/dev/null || true)"
+if echo "$CHANGED" | grep -qE '^(tickets/|memory/)'; then
+    if [ -z "$PYTHON" ]; then
+        echo "  (post-commit: python3 not found, skipping Airtable sync)" >&2
+    elif [ ! -f "$ROOT/tools/airtable_sync.py" ]; then
+        echo "  (post-commit: airtable_sync.py missing, skipping)" >&2
+    else
+        ENV_FILE="$ROOT/tools/airtable.env"
+        if [ ! -f "$ENV_FILE" ] || grep -q '^AIRTABLE_PAT=pat<' "$ENV_FILE" 2>/dev/null; then
+            echo "  (post-commit: airtable.env not configured, skipping push)" >&2
+        else
+            echo "→ post-commit: tickets/ or memory/ changed — pushing to Airtable" >&2
+            if "$PYTHON" "$ROOT/tools/airtable_sync.py" push 2>&1 | sed 's/^/  /' >&2; then
+                echo "✓ post-commit: Airtable push complete" >&2
+            else
+                echo "⚠  post-commit: Airtable push failed (commit still landed)" >&2
+                echo "   Retry with: python3 tools/airtable_sync.py push" >&2
+            fi
+        fi
+    fi
+fi
+
+# ─── 3. Auto-push to origin if remote exists ─────────────────────────────
+if git remote get-url origin >/dev/null 2>&1; then
+    BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+    if git push origin "$BRANCH" --quiet 2>/dev/null; then
+        echo "→ post-commit: pushed to origin/$BRANCH" >&2
+    else
+        echo "⚠  post-commit: git push to origin failed (commit still landed locally)" >&2
+        echo "   Retry with: git push origin $BRANCH" >&2
+    fi
+fi
+
+exit 0

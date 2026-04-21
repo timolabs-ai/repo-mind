@@ -1,0 +1,175 @@
+/* ============================================================
+   editorial.css — magazine-quality typography for build-llm-wiki
+   Tunes Obsidian (with or without Minimal theme) for reading
+   long-form papers comfortably. Pairs especially well with
+   Reading mode. Enable via:
+   Settings → Appearance → CSS snippets → toggle "editorial" ON
+   ============================================================ */
+
+/* ---- Body: wider margins, calmer line-height, serif ---- */
+.markdown-source-view.mod-cm6 .cm-content,
+.markdown-preview-view {
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 2.5rem 3rem 4rem !important;
+  font-family: "Charter", "Iowan Old Style", "Source Serif Pro", "Palatino", Georgia, serif !important;
+  font-size: 17px !important;
+  line-height: 1.75 !important;
+  letter-spacing: 0.005em;
+}
+
+/* ---- H1: section title energy ---- */
+.markdown-preview-view h1,
+.cm-content .HyperMD-header-1 {
+  font-size: 2.5em !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.15 !important;
+  margin-top: 3rem !important;
+  margin-bottom: 1.6rem !important;
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding-bottom: 0.6rem;
+}
+
+/* ---- H2: section heading ---- */
+.markdown-preview-view h2,
+.cm-content .HyperMD-header-2 {
+  font-size: 1.75em !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.2 !important;
+  margin-top: 2.8rem !important;
+  margin-bottom: 0.8rem !important;
+}
+
+/* ---- H3: subsection ---- */
+.markdown-preview-view h3,
+.cm-content .HyperMD-header-3 {
+  font-size: 1.35em !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em !important;
+  margin-top: 2rem !important;
+  margin-bottom: 0.6rem !important;
+}
+
+/* ---- H4 / H5 ---- */
+.markdown-preview-view h4,
+.cm-content .HyperMD-header-4 {
+  font-size: 1.1em !important;
+  font-weight: 600 !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 0.4rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---- Paragraphs: more breathing room ---- */
+.markdown-preview-view p,
+.cm-content p {
+  margin-top: 0 !important;
+  margin-bottom: 1.3em !important;
+}
+
+/* ---- First paragraph after H1: editorial lead ---- */
+.markdown-preview-view h1 + p {
+  font-size: 1.15em;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+/* ---- Blockquotes: pull-quote feel ---- */
+.markdown-preview-view blockquote,
+.cm-content blockquote {
+  border-left: 3px solid var(--text-accent) !important;
+  background: var(--background-secondary) !important;
+  padding: 1.1rem 1.6rem !important;
+  margin: 1.8rem 0 !important;
+  font-style: italic !important;
+  color: var(--text-normal) !important;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.97em;
+  line-height: 1.7;
+}
+
+.markdown-preview-view blockquote em {
+  font-style: normal !important;
+}
+
+/* ---- Links: subtle accent + underline ---- */
+.markdown-preview-view a,
+.cm-content .cm-link,
+.cm-content .cm-url {
+  color: var(--text-accent) !important;
+  text-decoration: none !important;
+  border-bottom: 1px dotted var(--text-accent) !important;
+  transition: border-bottom-style 0.15s;
+}
+
+.markdown-preview-view a:hover {
+  border-bottom-style: solid !important;
+}
+
+/* ---- Tables: clean printed-paper feel ---- */
+.markdown-preview-view table {
+  margin: 1.8rem 0 !important;
+  border-collapse: collapse !important;
+  font-size: 0.93em !important;
+  font-family: "Inter", "Helvetica Neue", system-ui, sans-serif !important;
+  width: 100%;
+}
+
+.markdown-preview-view th,
+.markdown-preview-view td {
+  padding: 0.7em 1em !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  text-align: left;
+}
+
+.markdown-preview-view th {
+  background: var(--background-secondary) !important;
+  font-weight: 600 !important;
+}
+
+/* ---- Code blocks ---- */
+.markdown-preview-view pre {
+  background: var(--background-primary-alt) !important;
+  border-radius: 8px !important;
+  padding: 1.1rem 1.3rem !important;
+  font-size: 0.85em !important;
+  line-height: 1.55 !important;
+  border: 1px solid var(--background-modifier-border);
+}
+
+.markdown-preview-view code {
+  background: var(--background-primary-alt) !important;
+  padding: 0.12em 0.45em !important;
+  border-radius: 3px !important;
+  font-size: 0.88em !important;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace !important;
+}
+
+/* ---- Properties panel: subtler ---- */
+.metadata-container {
+  background: var(--background-primary-alt) !important;
+  border-radius: 10px !important;
+  padding: 1rem 1.2rem !important;
+  margin-bottom: 2.5rem !important;
+  font-size: 0.83em !important;
+  opacity: 0.9;
+}
+
+/* ---- Horizontal rule ---- */
+.markdown-preview-view hr {
+  border: none !important;
+  border-top: 1px solid var(--background-modifier-border) !important;
+  margin: 3rem auto !important;
+  width: 30%;
+}
+
+.view-header {
+  border-bottom: none !important;
+}
+
+.markdown-preview-view strong {
+  font-weight: 700 !important;
+}

@@ -1,0 +1,7 @@
+# Pinned versions from the wiki-experiment-vanna run (2026-04-11).
+# Update intentionally — newer MkDocs Material may change CSS variable
+# names or theme features that the extra.css template relies on.
+
+mkdocs==1.6.1
+mkdocs-material==9.7.6
+pymdown-extensions==10.21.2

@@ -1,0 +1,328 @@
+/* repo-mind presentation framework
+ * Dark theme, Ben Evans style, arrow-key navigation.
+ * Use by copying into a <style> tag in your HTML deck, or link via <link rel="stylesheet">.
+ */
+
+:root {
+  --bg: #0f0e17;
+  --text: #fffffe;
+  --muted: #a7a9be;
+  --coral: #CC785C;
+  --red: #e63946;
+  --orange: #f4a261;
+  --green: #2a9d8f;
+  --blue: #457b9d;
+  --purple: #7b68ee;
+  --card: #232336;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ─── Slide layout (used for sequential decks) ─── */
+.slide {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 4vh 6vw;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: all .5s ease;
+  pointer-events: none;
+  text-align: center;
+  overflow-y: auto;
+}
+.slide.active { opacity: 1; transform: translateY(0); pointer-events: all; }
+
+/* ─── Typography ─── */
+h1 {
+  font-size: clamp(1.7rem, 4vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  margin-bottom: .4em;
+}
+h2 {
+  font-size: clamp(1.2rem, 2.8vw, 2.3rem);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  margin-bottom: .4em;
+}
+p {
+  font-size: clamp(.88rem, 1.5vw, 1.2rem);
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 56ch;
+}
+
+/* ─── Gentle term introductions (Mahesh pattern) ─── */
+.term { color: var(--coral); font-style: italic; }
+.def { font-size: .85em; color: var(--muted); font-style: normal; }
+.star { color: var(--coral); font-size: .75em; }
+
+/* ─── Code blocks ─── */
+code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--card);
+  padding: .1em .3em;
+  border-radius: 3px;
+  font-size: .82em;
+}
+.cb {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--card);
+  padding: 1em 1.3em;
+  border-radius: 7px;
+  text-align: left;
+  font-size: clamp(.72rem, 1vw, .88rem);
+  line-height: 1.7;
+  margin: .7em 0;
+  max-width: 60ch;
+  color: var(--muted);
+  width: min(90vw, 60ch);
+}
+.cb .c { color: var(--coral); }
+.cb .g { color: var(--green); }
+.cb .w { color: var(--orange); }
+.cb .r { color: var(--red); }
+.cb .b { color: var(--blue); }
+.cb .m { color: var(--muted); }
+
+/* ─── Section headers ─── */
+.sn {
+  font-size: .78rem;
+  color: var(--coral);
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-bottom: .5em;
+}
+.footer {
+  position: absolute;
+  bottom: 2.5vh;
+  font-size: .7rem;
+  color: var(--muted);
+  opacity: .4;
+}
+.section-header { background: linear-gradient(135deg, var(--card) 0%, var(--bg) 100%); }
+.section-header h2 {
+  font-size: clamp(1.4rem, 3.2vw, 2.8rem);
+  color: var(--coral);
+}
+
+/* ─── Grid layouts ─── */
+.g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+  width: min(90vw, 780px);
+  margin: .7em 0;
+}
+.g3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: .8em;
+  width: min(92vw, 830px);
+  margin: .7em 0;
+}
+
+/* ─── Boxes (for grid cells) ─── */
+.bx {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 1em;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, .05);
+  opacity: 0;
+  animation: fu .4s ease forwards;
+}
+.active .bx:nth-child(1) { animation-delay: .08s; }
+.active .bx:nth-child(2) { animation-delay: .16s; }
+.active .bx:nth-child(3) { animation-delay: .24s; }
+.active .bx:nth-child(4) { animation-delay: .32s; }
+.active .bx:nth-child(5) { animation-delay: .4s; }
+.active .bx:nth-child(6) { animation-delay: .48s; }
+.bx .bt { font-weight: 700; font-size: .92rem; margin-bottom: .2em; }
+.bx .bs { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+
+/* ─── Accent blocks (for findings/callouts) ─── */
+.ab {
+  background: var(--card);
+  border-left: 3px solid var(--coral);
+  border-radius: 0 7px 7px 0;
+  padding: .8em 1.1em;
+  text-align: left;
+  max-width: 56ch;
+  margin: .5em 0;
+}
+.ab.red { border-color: var(--red); }
+.ab.green { border-color: var(--green); }
+.ab.orange { border-color: var(--orange); }
+.ab.blue { border-color: var(--blue); }
+.ab h4 { font-size: .88rem; font-weight: 700; margin-bottom: .2em; }
+.ab p { font-size: .8rem; max-width: none; }
+
+/* ─── List rows (dot + text) ─── */
+.lr {
+  display: flex;
+  gap: .7em;
+  align-items: flex-start;
+  margin: .4em 0;
+  text-align: left;
+  opacity: 0;
+  animation: fu .35s ease forwards;
+}
+.active .lr:nth-child(1) { animation-delay: .05s; }
+.active .lr:nth-child(2) { animation-delay: .13s; }
+.active .lr:nth-child(3) { animation-delay: .21s; }
+.active .lr:nth-child(4) { animation-delay: .29s; }
+.active .lr:nth-child(5) { animation-delay: .37s; }
+.active .lr:nth-child(6) { animation-delay: .45s; }
+.active .lr:nth-child(7) { animation-delay: .53s; }
+.lr .ld {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: .35em;
+}
+.lr .lt { font-size: .85rem; color: var(--muted); line-height: 1.45; }
+.lr .lt strong { color: var(--text); }
+
+/* ─── Metrics (for header rows) ─── */
+.mg {
+  display: flex;
+  gap: 1em;
+  margin: .8em 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.mi {
+  background: var(--card);
+  border-radius: 7px;
+  padding: .6em 1em;
+  min-width: 100px;
+  opacity: 0;
+  animation: fu .3s ease forwards;
+}
+.active .mi:nth-child(1) { animation-delay: .05s; }
+.active .mi:nth-child(2) { animation-delay: .1s; }
+.active .mi:nth-child(3) { animation-delay: .15s; }
+.active .mi:nth-child(4) { animation-delay: .2s; }
+.active .mi:nth-child(5) { animation-delay: .25s; }
+.active .mi:nth-child(6) { animation-delay: .3s; }
+.mi .mn { font-size: 1.3rem; font-weight: 800; color: var(--coral); }
+.mi .ml { font-size: .68rem; color: var(--muted); }
+
+/* ─── Tables ─── */
+.tbl {
+  width: min(92vw, 830px);
+  border-collapse: separate;
+  border-spacing: 0 .3em;
+  margin: .7em 0;
+}
+.tbl td {
+  background: var(--card);
+  padding: .5em .7em;
+  font-size: .78rem;
+}
+.tbl td:first-child { border-radius: 5px 0 0 5px; font-weight: 600; }
+.tbl td:last-child { border-radius: 0 5px 5px 0; color: var(--muted); }
+
+/* ─── Pipeline / flow cycle ─── */
+.cycle {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: .7em 0;
+}
+.cs {
+  background: var(--card);
+  padding: .5em .8em;
+  border-radius: 6px;
+  font-size: .8rem;
+  opacity: 0;
+  animation: fr .25s ease forwards;
+  line-height: 1.3;
+}
+.ca { color: var(--coral); font-size: .9rem; }
+
+/* ─── Bar chart ─── */
+.bar-chart { display: flex; align-items: flex-end; gap: 1em; height: 140px; margin: 1em 0; }
+.bc { display: flex; flex-direction: column; align-items: center; gap: .3em; }
+.bar { width: 45px; background: var(--coral); border-radius: 4px 4px 0 0; transition: height .8s ease; }
+.active .bar { height: var(--h); }
+.bv { font-size: .7rem; font-weight: 700; }
+.bl { font-size: .6rem; color: var(--muted); }
+
+/* ─── Quote block ─── */
+.quote {
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  color: var(--text);
+  font-style: italic;
+  line-height: 1.5;
+  max-width: 48ch;
+  border-left: 3px solid var(--coral);
+  padding-left: 1em;
+  text-align: left;
+  margin: .5em 0;
+}
+.quote-attr {
+  font-size: .85rem;
+  color: var(--muted);
+  font-style: normal;
+  margin-top: .5em;
+}
+
+/* ─── Progress + counter ─── */
+.progress {
+  position: fixed;
+  bottom: 0; left: 0;
+  height: 3px;
+  background: var(--coral);
+  transition: width .3s ease;
+  z-index: 100;
+}
+.counter {
+  position: fixed;
+  bottom: 1.2vh; right: 2.5vw;
+  font-size: .7rem;
+  color: var(--muted);
+  opacity: .35;
+  z-index: 100;
+}
+
+/* ─── Animations ─── */
+@keyframes fu { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fr { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse { 0%, 100% { opacity: .3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+
+/* ─── Print (PDF fallback) ─── */
+@media print {
+  .slide {
+    position: relative;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: all;
+    page-break-after: always;
+    height: auto;
+    min-height: 100vh;
+  }
+  .progress, .counter { display: none; }
+  body { background: #fff; color: #1a1a2e; }
+  .bx, .mi, .lr, .cs, .ab, .bar, .quote { opacity: 1 !important; animation: none !important; }
+}

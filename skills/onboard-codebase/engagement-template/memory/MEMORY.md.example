@@ -1,0 +1,18 @@
+# <ENGAGEMENT_NAME> — Memory Index
+
+Engagement memories. Every new Claude Code session in this wiki loads these.
+
+Each memory is a small markdown file with frontmatter (name, description, type). Types:
+- `user` — the operator's preferences and role
+- `feedback` — explicit rules from the operator ("do this, don't do that")
+- `project` — facts about this engagement (decisions, scope, deadlines, team)
+- `reference` — pointers to external resources
+
+Update this index as you add memories. Keep entries one line each.
+
+## Seed entries
+
+- [project_engagement.md](project_engagement.md) — what this engagement is, scope, key decisions
+- [reference_source_code.md](reference_source_code.md) — path to the source codebase, tech stack, read-only rule
+
+Add your own as needed.

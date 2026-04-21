@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ENGAGEMENT_NAME}} — System Cockpit</title>
+<link rel="stylesheet" href="../framework/framework.css">
+<style>
+/* Cockpit dashboard overrides — this is NOT a slide deck, it's a single-page dashboard */
+body { overflow: hidden; display: flex; flex-direction: column; }
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  gap: 1.5em;
+  padding: .6em 2em;
+  background: var(--card);
+  border-bottom: 1px solid #2a2a3e;
+  align-items: center;
+  flex-shrink: 0;
+}
+.status-bar .sb-title {
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--coral);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-right: auto;
+}
+.sb { display: flex; align-items: center; gap: .4em; font-size: .7rem; color: var(--muted); }
+.sb .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.sb .dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.sb .dot.warn { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+.sb .dot.off { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.sb strong { color: var(--text); }
+
+/* Cockpit grid */
+.cockpit {
+  display: grid;
+  grid-template-columns: 280px 1fr 280px;
+  grid-template-rows: 1fr auto;
+  gap: 1em;
+  padding: 1em 1.5em;
+  flex: 1;
+  min-height: 0;
+}
+.panel {
+  background: var(--card);
+  border: 1px solid #2a2a3e;
+  border-radius: 10px;
+  padding: .8em;
+  display: flex;
+  flex-direction: column;
+  gap: .6em;
+  overflow: hidden;
+}
+.panel-title {
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.inst {
+  background: rgba(255,255,255,.02);
+  border: 1px solid #2a2a3e;
+  border-radius: 7px;
+  padding: .6em .7em;
+  cursor: pointer;
+  transition: all .25s;
+}
+.inst:hover { border-color: var(--coral); background: rgba(204,120,92,.15); }
+.inst .i-name { font-size: .72rem; font-weight: 600; margin-bottom: .15em; }
+.inst .i-sub { font-size: .6rem; color: var(--muted); line-height: 1.35; }
+.inst .i-metric { font-size: 1.1rem; font-weight: 800; color: var(--coral); margin-top: .2em; }
+
+/* Center hub — system map */
+.center { display: flex; flex-direction: column; gap: .8em; min-height: 0; }
+.hub {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid #2a2a3e;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* Pipeline bar (bottom) */
+.pipeline {
+  grid-column: 1 / -1;
+  background: var(--card);
+  border: 1px solid #2a2a3e;
+  border-radius: 10px;
+  padding: .6em 1.2em;
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.pipe-step {
+  background: rgba(255,255,255,.03);
+  border: 1px solid #2a2a3e;
+  border-radius: 5px;
+  padding: .35em .6em;
+  font-size: .62rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pipe-arrow { color: var(--coral); font-size: .8rem; flex-shrink: 0; }
+
+/* Override .slide positioning for dashboard layout */
+.slide, body { overflow: auto; }
+</style>
+</head>
+<body>
+
+<!-- ═══ STATUS BAR ═══ -->
+<div class="status-bar">
+  <div class="sb-title">{{ENGAGEMENT_NAME}} Cockpit</div>
+  <div class="sb"><div class="dot on"></div><strong>Git</strong> {{branch}} / {{head}}</div>
+  <div class="sb"><div class="dot on"></div><strong>Airtable</strong> {{synced}}/{{total}} synced</div>
+  <div class="sb"><div class="dot on"></div><strong>Memory</strong> {{N}} loaded</div>
+  <div class="sb"><div class="dot warn"></div><strong>Critical</strong> {{N}} bugs</div>
+</div>
+
+<!-- ═══ COCKPIT GRID ═══ -->
+<div class="cockpit">
+
+  <!-- LEFT: inputs -->
+  <div class="panel">
+    <div class="panel-title">Input Controls</div>
+    <div class="inst">
+      <div class="i-name">Source Code</div>
+      <div class="i-sub">{{codebase name and one-line description}}</div>
+      <div class="i-metric">{{N}} files</div>
+    </div>
+    <div class="inst">
+      <div class="i-name">MCP Servers</div>
+      <div class="i-sub">{{Repomix + JavaLens / Repomix only}}</div>
+      <div class="i-metric">{{N}} servers</div>
+    </div>
+    <!-- Add more input instruments -->
+  </div>
+
+  <!-- CENTER: system map -->
+  <div class="center">
+    <div class="hub">
+      <!-- Insert your SVG or div-based system map here. See cockpit.html in examples/ for reference. -->
+      <p style="color:var(--muted);">{{System map goes here — SVG of the 4-surface flow}}</p>
+    </div>
+  </div>
+
+  <!-- RIGHT: outputs + alerts -->
+  <div class="panel">
+    <div class="panel-title">Alerts + Outputs</div>
+    <div class="inst" style="border-left:3px solid var(--red);">
+      <div class="i-name">Critical Alerts</div>
+      <div class="i-sub">{{List critical ticket IDs}}</div>
+    </div>
+    <div class="inst">
+      <div class="i-name">Papers</div>
+      <div class="i-sub">{{List of paper names}}</div>
+      <div class="i-metric">{{N}} shipped</div>
+    </div>
+    <!-- Add more output instruments -->
+  </div>
+
+  <!-- PIPELINE (bottom) -->
+  <div class="pipeline">
+    <div class="pipe-step">/onboard</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">MCP config</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">/build-llm-wiki</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">Survey</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">GATE</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">Draft</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">Publish</div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" style="border-color:var(--green);">POSTMORTEM</div>
+  </div>
+</div>
+
+<script>
+// Optional: click handlers for instruments to open detail overlays.
+// See cockpit.html in examples/ for a reference implementation with SVG + interactivity.
+</script>
+</body>
+</html>

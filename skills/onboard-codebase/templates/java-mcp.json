@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "repomix": {
+      "command": "npx",
+      "args": ["-y", "repomix", "--mcp"]
+    },
+    "javalens": {
+      "command": "npx",
+      "args": ["-y", "javalens-mcp"],
+      "env": {
+        "JAVA_HOME": "{{JAVA_HOME}}",
+        "PATH": "{{JAVA_HOME}}/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+        "JAVA_PROJECT_PATH": "{{CODEBASE_PATH}}"
+      }
+    }
+  }
+}
