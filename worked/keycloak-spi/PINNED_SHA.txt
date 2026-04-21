@@ -1,0 +1,10 @@
+Repository: https://github.com/keycloak/keycloak
+Pinned SHA: 024a9026e63fe57a48aea9e692c974356cbb43cd
+Pinned date: 2026-04-20 19:34:05 -0300
+Pinned subject: Search realms by displayName closes #45292
+
+Use this exact SHA to verify every file:LINE-LINE citation in the case study.
+
+    git clone https://github.com/keycloak/keycloak.git
+    cd keycloak
+    git checkout 024a9026e63fe57a48aea9e692c974356cbb43cd

@@ -1,0 +1,21 @@
+# Every file:LINE-LINE citation in this folder, verified at pinned SHA
+# 024a9026e63fe57a48aea9e692c974356cbb43cd. Grep-friendly flat list.
+#
+# Format: <file>:<start-line>-<end-line>  <one-line description>
+#
+# Reproduce: clone keycloak/keycloak, check out the SHA above, and each line below
+# should resolve at those exact line numbers.
+
+server-spi/src/main/java/org/keycloak/provider/Provider.java:23-27                                            Provider interface (1 method: close())
+server-spi/src/main/java/org/keycloak/provider/ProviderFactory.java:36-82                                     ProviderFactory interface (lifecycle + dependsOn)
+server-spi/src/main/java/org/keycloak/provider/Spi.java:23-32                                                 Spi interface
+services/src/main/java/org/keycloak/provider/ProviderManager.java:47                                          Outer ServiceLoader call (loads ProviderLoaderFactory)
+services/src/main/java/org/keycloak/provider/ProviderManager.java:89-101                                      loadSpis() aggregation across loaders
+services/src/main/java/org/keycloak/provider/DefaultProviderLoader.java:44-53                                 ServiceLoader.load(Spi.class, classLoader)
+services/src/main/java/org/keycloak/provider/DefaultProviderLoader.java:57-75                                 ServiceLoader.load(spi.getProviderFactoryClass(), classLoader)
+services/src/main/java/org/keycloak/services/DefaultKeycloakSessionFactory.java:91-116                        init() -> initProviderFactories() entry
+services/src/main/java/org/keycloak/services/DefaultKeycloakSessionFactory.java:101-108                       ComponentFactoryProviderFactory initialized first, out of band (F4)
+services/src/main/java/org/keycloak/services/DefaultKeycloakSessionFactory.java:118-143                       initializeProviders() with topological dep resolution + recursion guard (F3)
+services/src/main/java/org/keycloak/services/DefaultKeycloakSessionFactory.java:287-334                       loadFactories(pm) — per-SPI init(Config.Scope)
+server-spi-private/src/main/resources/META-INF/services/org.keycloak.provider.Spi                             23 core SPIs registered (EventListener, User, Realm, Migration, Timer, Scripting, ...)
+server-spi/src/main/resources/META-INF/services/org.keycloak.provider.Spi                                     5 public SPIs (LocaleSelector, LocaleUpdater, ThemeResource, ThemeSelector, Hostname)

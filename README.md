@@ -1,79 +1,76 @@
 # repo-mind
 
-**An engagement system that turns any codebase into a team's AI infrastructure in 3 days.**
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-skills-5c6ac4)](https://claude.ai/code)
+[![Linear](https://img.shields.io/badge/Linear-team%20cockpit-5e6ad2)](https://linear.app)
+[![Last Commit](https://img.shields.io/github/last-commit/timolabs-ai/repo-mind)](https://github.com/timolabs-ai/repo-mind/commits/main)
+[![Issues](https://img.shields.io/github/issues/timolabs-ai/repo-mind)](https://github.com/timolabs-ai/repo-mind/issues)
 
-You point it at any repo (Java, Python, Node, Go, Rust — any stack). It produces three things a team actually adopts on day one:
+**A codebase should have a memory. `repo-mind` gives it one.**
 
-1. **`ai_documentation/`** — 25+ structured markdown files for humans (architecture, business logic, data flow, deployment, troubleshooting, glossary)
-2. **`ai_knowledge_base/`** — agent-consumable KB with registry + graphs + Karpathy-style papers + POSTMORTEMs, every finding cited as `file.ext:LINE-LINE`
-3. **`ai_showcase/`** — 7-page polished HTML viewer over the KB (interactive graph, docs-vs-KB comparison, onboarding walkthrough, integration patterns)
+Point three Claude Code skills at any repo. In 1-3 hours per tranche the factory produces a citation-grounded knowledge base (Karpathy-style papers, every finding linking to `file:LINE-LINE`), a ticket stream that syncs into Linear so your team can work findings like normal issues, and a POSTMORTEM that feeds back into the skill so the next run starts smarter.
 
-Inspired by Andrej Karpathy's insight: *write docs that AI can read so AI can help humans code faster*.
+```bash
+cd /path/to/your-repo
+claude
+/onboard-codebase .                # detect stack, write .mcp.json, bootstrap infra
+cd ../YOUR-REPO-wiki
+claude
+/build-llm-wiki .                  # one tranche → one paper + tickets + POSTMORTEM
+```
+
+After one tranche you have, on disk:
 
 ```
-[any codebase]
-      │
-      ▼
-┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
-│ /onboard-codebase│─▶ │ /build-llm-wiki  │─▶ │    /cockpit      │
-│  detect stack    │   │  7-step tranche  │   │  front door UX   │
-│  MCP config      │   │  Karpathy papers │   │  live state read │
-│  bootstrap infra │   │  compounding     │   │  routes actions  │
-└──────────────────┘   └──────────────────┘   └──────────────────┘
-      │                        │                        │
-      └────────────────────────┴────────────────────────┘
-                               ▼
-        ai_documentation/ + ai_knowledge_base/ + ai_showcase/
-               (what a team adopts on day 1)
+YOUR-REPO-wiki/
+├── papers/<cluster>/              # 8-section Karpathy paper with file:LINE-LINE citations
+│   ├── 00-abstract.md … 08-references.md
+├── tickets/open/                  # one file per finding + recommendation
+├── tickets/decisions/             # questions the factory asked, human answers
+├── memory/                        # what the next session loads first
+├── setting-b/                     # external material (never cited, informs Survey)
+└── POSTMORTEM.md                  # feeds back into the skill; next tranche is faster
 ```
+
+…and in your Linear workspace: every ticket + decision + memory file as a real Linear Issue with the correct priority, state, labels, and project, so teammates work findings the same way they work bugs.
+
+**Inspect a real run** → [`worked/keycloak-spi/`](./worked/keycloak-spi/) — survey pass over `keycloak/keycloak` at a pinned SHA, 5 findings + 3 recommendations + 12 file:LINE citations you can verify yourself.
 
 ---
 
-## Why this, why now
+## The three skills
 
-The AI wave in April 2026 has converged on a few things: **skills as distribution, agents doing the work, compounding memory over snapshots, delivered artifacts over installed tools**. This project is built on all four.
+**`/onboard-codebase`** — Runs once per codebase. Detects tech stack (multi-signal file markers), writes `.mcp.json` (Repomix always; JavaLens for Java), writes `.repomixignore` (language-specific), bootstraps engagement infra from the template (tools, git hooks, Linear sync), runs a hardcoded-credentials pre-flight grep.
 
-Most existing tools in this space ship a graph JSON or a Python package and walk away. None ship what a team actually uses day one: human docs, agent KB, and a polished SPA together, with an engagement process that hands it off.
-
-That's the gap this fills.
-
----
-
-## Three Skills that work together
-
-### `/onboard-codebase`
-The factory entry point. Runs once per engagement.
-
-- Detects tech stack via multi-signal file markers
-- Writes `.mcp.json` (Repomix + JavaLens for Java)
-- Writes `.repomixignore` (language-specific)
-- Bootstraps engagement infra (tickets, memory, tools, git hooks, Linear sync)
-- Creates sibling `<CODEBASE>_WIKI/` if source must stay read-only
-- Stack-pack plugins handle per-framework extraction (Spring, FastAPI, Flask, Express, Go, React, Angular, Flutter — rolling out Q2 2026)
-
-### `/build-llm-wiki`
-The Karpathy paper scaffolder. Runs once per tranche (5-10 times per codebase).
-
-The 7-step per-tranche cycle:
+**`/build-llm-wiki`** — Runs once per tranche (5-10 times per codebase). The 7-step cycle:
 
 1. **Survey** — agent explores, proposes a cluster
-2. **Check** — verifies pick is real (type-hierarchy count, structural diff, dependency count)
-3. **Confirm** — human gate
+2. **Check** — verifies the pick is real (type-hierarchy count, structural diff, dependency count)
+3. **Confirm** — human gate (pauses; won't proceed without approval)
 4. **Draft** — 8-section paper (abstract, intro, background, methodology, data, findings, discussion, recommendations, references)
 5. **Interview** — agent asks team questions only humans can answer
-6. **Patch** — updates paper with real answers
+6. **Patch** — updates the paper with real answers
 7. **Stress-test** — paper must answer the questions it raised
 
-Output per tranche: a paper (~4K-12K words across 8 section files), tickets for every finding + recommendation (severity, linked refs), and a POSTMORTEM that feeds back into `workflow.md` — the factory learns.
+Output per tranche: ~4-12K words across 8 section files, tickets for every finding + recommendation (severity, linked refs), and a POSTMORTEM. POSTMORTEM deltas fold back into the skill's `workflow.md` — **each run starts smarter than the last**.
 
-**Compounding:** tranche time and bulk trend down across runs on the same codebase while analytical density holds. POSTMORTEM deltas feed back into `workflow.md`; the next run starts smarter.
+**`/cockpit`** — Runs anytime the operator is unsure what to do next. Detects engagement root, reads live state (orchestrator, git, Linear, pending decisions, critical bugs), gives a 4-bullet radar sweep + one recommended action + 2-3 alternatives.
 
-### `/cockpit`
-Front door. Runs anytime the operator is unsure what to do next.
+---
 
-- Detects engagement root (walks up for `tools/orchestrator.py` + `tickets/` + `memory/`)
-- Reads live state (orchestrator status, git log, pending decisions, critical bugs)
-- Radar sweep + one recommended action + alternatives
+## Team cockpit (Linear)
+
+Every ticket, decision, and memory file synced from git → Linear by the post-commit hook, in real time. Linear gets:
+
+- **Issues** (`[REPO-001] <title>`) with `type:bug` / `type:finding` / `type:refactor` / `type:observation` / `type:question` / `type:decision` / `type:memory` labels
+- **Priority** derived from severity (`critical` → urgent, `high` → 2, `medium` → 3, `low` → 4)
+- **Workflow state** from status — configurable: `create` (adds 6 repo-mind states to the team) or `reuse` (maps onto Linear's existing Backlog / Todo / In Progress / Done / Canceled)
+- **Project** per engagement, so cross-engagement reporting is a single filter
+- **Description** containing every section header (Problem / Evidence / Proposed Solution / Acceptance Criteria / Dependencies) + metadata header + a link back to the source markdown
+
+Direction is **git → Linear only**. Markdown is the source of truth. Linear edits get overwritten on the next commit. Teammates work Linear issues like normal issues; the results come back as commits.
+
+Legacy Airtable backend is still supported (`tools/airtable_sync.py`) for engagements bootstrapped before 2026-04-21.
 
 ---
 
@@ -87,63 +84,49 @@ cd repo-mind
 
 Copies the 3 skills into `~/.claude/skills/`. Open Claude Code anywhere and they're available.
 
-**Requirements:** `python3`, `npx`, `git`. Optional: `gh` CLI, a Linear account for the team cockpit (free tier works — see [GETTING_STARTED.md](./GETTING_STARTED.md)).
-
----
-
-## Five-minute tour
-
-```bash
-# 1. Onboard any codebase
-cd /path/to/your-repo
-claude
-/onboard-codebase .
-
-# 2. Skill detects stack, writes .mcp.json + .repomixignore, bootstraps engagement
-# 3. cd to the wiki dir it created
-
-cd /path/to/YOUR_REPO_WIKI
-claude
-/build-llm-wiki .
-
-# 4. Skill surveys, proposes a cluster, pauses at the Confirm gate
-# 5. You confirm; Skill drafts, interviews, patches, stress-tests
-# 6. Two hours later: a paper in papers/, tickets, audit trail in git
-
-# Anytime you're unsure what to do next
-/cockpit
-```
-
-See [GETTING_STARTED.md](./GETTING_STARTED.md) for the full walkthrough.
+**Requirements:** `python3`, `npx`, `git`. Optional: `gh` CLI, a Linear account (free tier works — see [GETTING_STARTED.md](./GETTING_STARTED.md) for setup).
 
 ---
 
 ## Runtime helpers (inside `/build-llm-wiki`)
 
-- **`tools/mcp_server/`** — FastMCP stdio server with 11 query tools (`kb_search`, `kb_find_endpoint`, `kb_find_model`, ...)
-- **`tools/validator/`** — 6-check lint (structural, freshness, drift, refs, content, index) + feedback loop + health dashboard
-- **`tools/exporter/`** — multi-format AI-context renderer (AGENTS.md / CLAUDE.md / .cursor/rules / copilot-instructions.md)
+- **`tools/mcp_server/`** — FastMCP stdio server with 11 query tools (`kb_search`, `kb_find_endpoint`, `kb_find_model`, ...) so Claude Code can ask the KB structured questions instead of grepping raw files.
+- **`tools/validator/`** — 6-check lint (structural, freshness, drift, refs, content, index) + feedback loop + health dashboard.
+- **`tools/exporter/`** — multi-format AI-context renderer: emits `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/repo-mind.mdc`, `.github/copilot-instructions.md` so whichever assistant your team uses consults the KB first.
 
 ---
 
-## Case studies
+## What's shipped vs. what's planned
 
-Rolling out Q2 2026 — one per week, each on a household-name OSS codebase so readers can verify every `file:LINE-LINE` citation against real code:
+| Piece | State |
+|---|---|
+| 3 Skills (`/onboard-codebase`, `/build-llm-wiki`, `/cockpit`) | ✅ Working |
+| Engagement template | ✅ Working |
+| Linear integration (push-only, idempotent, team cockpit) | ✅ Working (smoke-tested end-to-end) |
+| MCP server (11 tools) | ✅ Absorbed from earlier `repo-brain` R&D |
+| 6-check validator | ✅ Absorbed |
+| Multi-format exporter | ✅ Absorbed |
+| Keycloak survey ([`worked/keycloak-spi/`](./worked/keycloak-spi/)) | ✅ 5 findings + 3 recs + 12 verified citations |
+| Spring stack-pack | 🚧 Week 1 |
+| FastAPI / Flask / Express stack-packs | 🗓️ Weeks 2-4 |
+| React / Go / Angular / Flutter stack-packs | 🗓️ Month 2 |
+| Self-serve showcase CLI | 🗓️ Month 4 |
+| Hosted tier | 🗓️ Month 6+ if signal |
 
-| Stack | Target repo | Status |
-|---|---|---|
-| Java Spring | [`keycloak/keycloak`](https://github.com/keycloak/keycloak) | 🚧 Week 1 (in flight) |
-| Python FastAPI | [`langflow-ai/langflow`](https://github.com/langflow-ai/langflow) | 🗓️ Week 2 |
-| Python Flask | [`apache/superset`](https://github.com/apache/superset) | 🗓️ Week 3 |
-| Node Express | [`TryGhost/Ghost`](https://github.com/TryGhost/Ghost) | 🗓️ Week 4 |
-| React | [`excalidraw/excalidraw`](https://github.com/excalidraw/excalidraw) | 🗓️ Week 5 |
-| Go | [`go-gitea/gitea`](https://github.com/go-gitea/gitea) | 🗓️ Week 6 |
-| Angular | [`akveo/ngx-admin`](https://github.com/akveo/ngx-admin) | 🗓️ Week 7 |
-| Flutter | [`AppFlowy-IO/AppFlowy`](https://github.com/AppFlowy-IO/AppFlowy) | 🗓️ Week 8 |
+---
 
-See [`case-studies/`](./case-studies/) for the index and published writeups.
+## Worked examples
 
-**Hero demo** (coming end of Week 1): `timolabs-ai.github.io/keycloak-showcase` — the `ai_showcase/` artifact generated by running the factory on Keycloak, published as a browsable SPA with an interactive graph, 7 HTML views, and reproducibility instructions.
+Public OSS runs so anyone can verify every `file:LINE-LINE` citation against the pinned commit:
+
+| Target repo | Stack | Status | Folder |
+|---|---|---|---|
+| [`keycloak/keycloak`](https://github.com/keycloak/keycloak) | Java · Quarkus · SPI plugin framework | Survey pass done; full tranche next | [`worked/keycloak-spi/`](./worked/keycloak-spi/) |
+| [`langflow-ai/langflow`](https://github.com/langflow-ai/langflow) | Python · FastAPI | 🗓️ Week 2 | — |
+| [`apache/superset`](https://github.com/apache/superset) | Python · Flask | 🗓️ Week 3 | — |
+| [`TryGhost/Ghost`](https://github.com/TryGhost/Ghost) | Node · Express | 🗓️ Week 4 | — |
+
+See [`case-studies/`](./case-studies/) for the long-form write-ups.
 
 ---
 
@@ -156,36 +139,24 @@ See [`case-studies/`](./case-studies/) for the index and published writeups.
 
 Git owns truth. Linear owns view. Editor edits. MkDocs publishes.
 
-*Airtable is retained as a legacy sync backend (`tools/airtable_sync.py`). New engagements default to Linear.*
+---
+
+## Privacy
+
+- **Source code + docs go to Claude's API via your Claude Code session** during the Survey, Draft, and Stress-test substeps. This is how `/build-llm-wiki` produces papers.
+- **Tickets, memory, papers, POSTMORTEMs stay in your git repository.** They are yours to commit where you like.
+- **Credentials (`linear.env`, `airtable.env`) never leave your machine.** They're git-ignored with a double-guard (`.gitignore` + pre-commit credential grep). The sync scripts only read them to authenticate.
+- **No telemetry, no analytics, no third-party calls** from `repo-mind` itself. The only network calls are to Claude (during a factory run) and to Linear (during a ticket sync, if you enable it).
+- **The engagement template is self-contained** — you can run it fully offline if you drop the Linear/Airtable sync.
 
 ---
 
-## Architecture
+## Architecture · Roadmap · Daily plan
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full pipeline, ticket lifecycle, memory lifecycle, and compounding claim details.
-
----
-
-## Roadmap
-
-See [ROADMAP.md](./ROADMAP.md) for 3/6/12/24-month horizons. Current active plan in [PLAN.md](./PLAN.md). Daily checklist in [TODO.md](./TODO.md).
-
----
-
-## Status (April 2026)
-
-| Piece | State |
-|---|---|
-| 3 Skills (`/onboard-codebase`, `/build-llm-wiki`, `/cockpit`) | ✅ Working |
-| Engagement template | ✅ Working |
-| MCP server (11 tools) | ✅ Absorbed from earlier `repo-brain` R&D project |
-| 6-check validator | ✅ Absorbed |
-| Multi-format exporter | ✅ Absorbed |
-| Spring stack-pack | 🚧 Week 1 — Keycloak case study |
-| FastAPI / Flask / Express stack-packs | 🗓️ Weeks 2-4 |
-| React / Go / Angular / Flutter stack-packs | 🗓️ Month 2 (Weeks 5-8) |
-| Self-serve `lwf showcase` CLI | 🗓️ Month 4 |
-| Hosted showcase tier | 🗓️ Month 6+ if signal |
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — pipeline, ticket lifecycle, memory lifecycle, compounding claim
+- [ROADMAP.md](./ROADMAP.md) — 3 / 6 / 12 / 24-month horizons
+- [PLAN.md](./PLAN.md) — current month's active plan
+- [GETTING_STARTED.md](./GETTING_STARTED.md) — full walkthrough from cold install to first paper
 
 ---
 
@@ -197,6 +168,8 @@ See [LICENSE](./LICENSE).
 
 ---
 
-## Why the name
+## Questions, feedback, contributions
 
-*Factory* because it compounds: POSTMORTEMs from each tranche fold into `workflow.md`, so the next run starts smarter. *LLM wiki* after Karpathy's 2024 insight that docs should be written for AI, not just humans. What it produces is both — a human-readable team wiki and an agent-consumable memory.
+Open an issue: https://github.com/timolabs-ai/repo-mind/issues
+
+This is early — feedback on what works and what doesn't is genuinely useful. If you run the factory on your own codebase and something breaks, that's the most valuable kind of bug report.

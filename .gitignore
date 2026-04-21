@@ -6,6 +6,9 @@ __pycache__/
 # Private examples referencing proprietary engagements
 _private/
 
+# Internal working space — landing-page drafts, notes, personal scratch
+internal/
+
 # Credentials (belt-and-suspenders; engagement dirs also block these)
 .env
 airtable.env
