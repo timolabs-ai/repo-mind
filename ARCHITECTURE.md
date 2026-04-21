@@ -7,7 +7,7 @@ How the pipeline actually works. Read after `GETTING_STARTED.md` if you want to 
 Any engagement touches four surfaces:
 
 - **Git** (machine truth) — every ticket, decision, memory, and paper update is a commit. Ticket IDs are allocated from git history. Nothing can be lost or disputed.
-- **Linear** (team cockpit) — GraphQL-backed board auto-populated from git. Workflow states, labels, priorities, assignees — the team works issues in Linear; Linear edits get overwritten on the next commit. Push-only v1: if Linear and git disagree, git wins.
+- **Linear** (team ticket board, optional) — GraphQL-backed board auto-populated from git. Workflow states, labels, priorities, assignees — the team works issues in Linear; Linear edits get overwritten on the next commit. Push-only v1: if Linear and git disagree, git wins.
 - **File system** (editing) — the wiki lives as markdown files in a directory tree. Edit in any editor (Obsidian, VSCode, etc.). Wiki links work across papers.
 - **MkDocs** (optional publish) — turns the wiki into a searchable static site for client delivery.
 
@@ -54,19 +54,7 @@ Output:
 
 POSTMORTEMs feed back into the Skill's `workflow.md` — the factory learns.
 
-### `/cockpit`
-
-The front door. Runs anytime the user is unsure what to do next.
-
-**Behavior:**
-1. Detects engagement root from cwd (walks up looking for `tools/orchestrator.py` + `tickets/` + `memory/`)
-2. Reads live state (orchestrator status, git log, pending decisions, critical bugs)
-3. Leads with the value proposition (what the system does for the user)
-4. Gives a 4-bullet radar sweep (KB size, what's tracked, what's urgent, what's pending)
-5. Proposes one recommended action + 2-3 alternatives
-6. Walks the user through their chosen path step by step
-
-The cockpit doesn't write anything. It routes.
+> **No third skill.** Earlier drafts included a `/cockpit` skill meant to "guide the user to the next action." It was cut 2026-04-21 — every surface it summarized (`git log`, `tickets/open/`, Linear board, `GUIDED-TOUR.md`) is already directly accessible, and the "recommended action" was LLM guesswork against partial state. If you've returned to an engagement after a gap, open `GUIDED-TOUR.md` at the wiki root — that's the human entry point.
 
 ## The engagement template
 

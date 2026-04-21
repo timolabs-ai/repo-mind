@@ -31,6 +31,15 @@ See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md fo
 - First git commit of the public baseline: `a29b1b6 feat: public baseline — skills + engagement template + OSS case study schedule`.
 - Local commit only — remote push, visibility flip, Pages setup, and the full `/build-llm-wiki` tranche require your authorization.
 
+## 2026-04-21 (pre-launch critical review cuts)
+
+After a full critical review, cut surface that wasn't earning its keep.
+
+- **Killed `/cockpit` skill entirely.** Deleted `skills/cockpit/`. Every surface it summarized (`git log`, `tickets/open/`, Linear board, `GUIDED-TOUR.md`) is already accessible; the "recommended next action" was LLM guesswork against partial state. Two skills ship now, not three. Install.sh + docs + 6 template HTML files + engagement-template CLAUDE.md all updated. The rationale is preserved as a one-paragraph retrospective note in `ARCHITECTURE.md` so future readers know the history.
+- **Dropped "team cockpit" marketing phrase for Linear.** Linear is Linear — renaming it "team cockpit" added jargon without meaning. Scrubbed from README / ARCHITECTURE / ROADMAP / how-to-use / orchestrator docstring / linear_sync docstring / engagement-template CLAUDE.md / Linear badge. Replaced with plain "Linear integration" or "team ticket board (optional)".
+- **Retargeted README for audience B** (tech lead / architect at enterprise with legacy codebase). New hero: *"Reviewer-grade architectural papers for any legacy codebase, in 1-3 hours per paper."* New "Who this is for" section explicitly names the target (migration planners, onboarding teams, due-diligence consultants, architects inheriting complexity) AND the anti-target (greenfield, known codebases, 30-second questions). Dropped the "three Claude Code skills" framing for "two skills."
+- **Skill count corrected everywhere**: 3 → 2 in install.sh, GETTING_STARTED.md, how-to-use.md, ai_showcase/*.html, presentation/*.html.
+
 ## 2026-04-21 (later — DMS wiki adoption, Tier A+B+C)
 
 - Ported 3 human-narrative templates: `GUIDED-TOUR.md`, `SYNTHESIS.md`, `KB-MAP.canvas` (Obsidian Canvas JSON). All generic; no DMS business content.

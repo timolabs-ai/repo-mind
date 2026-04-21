@@ -17,7 +17,7 @@ End-to-end guide. Reads linearly the first time; after that, jump to whichever s
 
 ## Install once
 
-You install repo-mind once per machine. After that, the three skills (`/onboard-codebase`, `/build-llm-wiki`, `/cockpit`) are available in any Claude Code session, any codebase.
+You install repo-mind once per machine. After that, the two skills (`/onboard-codebase`, `/build-llm-wiki`) are available in any Claude Code session, any codebase.
 
 ```bash
 git clone https://github.com/timolabs-ai/repo-mind.git ~/repo-mind
@@ -36,7 +36,7 @@ ls ~/.claude/skills/
 # expected: build-llm-wiki  cockpit  onboard-codebase
 ```
 
-Open Claude Code anywhere and type `/` — the three skills should autocomplete.
+Open Claude Code anywhere and type `/` — the two skills should autocomplete.
 
 ---
 
@@ -80,7 +80,7 @@ When it's done, `cd` to the wiki dir the skill created.
 
 ## Configure Linear (optional but recommended)
 
-Linear is the team cockpit — every ticket, decision, and memory file gets pushed there as a real issue, so teammates can work findings through normal Linear workflow. If you skip this step, the engagement still works, just without the Linear mirror.
+Linear integration is optional. If configured, every ticket, decision, and memory file gets pushed there as a real issue so teammates can work findings through normal Linear workflow. If you skip this step, the engagement still works — papers + tickets live in git alone.
 
 **Get a Personal API key:**
 
@@ -198,7 +198,7 @@ cat <wiki>/tickets/open/REPO-001-*.md  # one ticket
 
 Each ticket has a Metadata table + Problem / Evidence / Proposed Solution / Acceptance Criteria / Dependencies sections. File path is the ticket's address. Edit the markdown, commit, the post-commit hook pushes updates to Linear.
 
-**2. In Linear (the team cockpit)**
+**2. In Linear (optional team view)**
 
 Open your Linear workspace, filter by the engagement's Project. Every ticket is a real Linear Issue:
 
@@ -248,13 +248,17 @@ Idempotent — matches existing issues by title prefix `[REPO-001]` and updates 
 
 **If you're unsure what to do next:**
 
+Returning to a wiki after a gap:
+
 ```bash
 cd <wiki>
-claude
-/cockpit
+cat GUIDED-TOUR.md          # top-level walkthrough, shows all papers + what's open
+cat POSTMORTEM.md           # last tranche's reflection
+ls tickets/open/            # still-open findings + recommendations
+git log --oneline -10       # recent changes
 ```
 
-The cockpit reads live state (git, Linear, pending decisions, critical bugs) and gives you a radar sweep + one recommended action.
+If Linear is configured, the engagement's Linear project has the same picture as a dashboard view.
 
 ---
 

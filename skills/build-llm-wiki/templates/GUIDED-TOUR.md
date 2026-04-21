@@ -6,7 +6,7 @@
 
 ## What you're looking at
 
-This is the **architectural knowledge base** for `{{CODEBASE_NAME}}` at pinned commit `{{PINNED_SHA}}`. Three Claude Code skills (`/onboard-codebase`, `/build-llm-wiki`, `/cockpit`) read the code and produced the structure in this directory: Karpathy-style papers with evidence-backed findings, tickets tracking every recommendation, a queryable JSON registry, and a polished HTML showcase. Every claim cites a specific `file.ext:LINE-LINE` anchor at the pinned SHA.
+This is the **architectural knowledge base** for `{{CODEBASE_NAME}}` at pinned commit `{{PINNED_SHA}}`. Two Claude Code skills (`/onboard-codebase`, `/build-llm-wiki`) read the code and produced the structure in this directory: Karpathy-style papers with evidence-backed findings, tickets tracking every recommendation, a queryable JSON registry, and a polished HTML showcase. Every claim cites a specific `file.ext:LINE-LINE` anchor at the pinned SHA.
 
 ### The numbers
 

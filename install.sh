@@ -2,7 +2,7 @@
 # install.sh — Install the repo-mind Skills into Claude Code
 #
 # What this does:
-#   Copies the 3 Skills (build-llm-wiki, onboard-codebase, cockpit) from this
+#   Copies the 2 Skills (build-llm-wiki, onboard-codebase) from this
 #   repo into ~/.claude/skills/ so Claude Code can find them. Backs up any
 #   existing copies with a timestamp suffix.
 #
@@ -57,10 +57,9 @@ echo ""
 
 # ─── Confirm ───
 if [ "$YES_FLAG" != "--yes" ]; then
-    echo "This will copy 3 Skills into $SKILLS_DST:"
+    echo "This will copy 2 Skills into $SKILLS_DST:"
     echo "  - build-llm-wiki/"
     echo "  - onboard-codebase/  (including engagement-template/)"
-    echo "  - cockpit/"
     echo ""
     echo "Existing copies will be backed up with suffix .backup-$TIMESTAMP"
     echo ""
@@ -74,7 +73,7 @@ fi
 
 # ─── Install ───
 mkdir -p "$SKILLS_DST"
-for skill in build-llm-wiki onboard-codebase cockpit; do
+for skill in build-llm-wiki onboard-codebase; do
     src="$SKILLS_SRC/$skill"
     dst="$SKILLS_DST/$skill"
     if [ ! -d "$src" ]; then
@@ -99,7 +98,6 @@ echo ""
 echo "Next steps:"
 echo "  1. Open Claude Code in any codebase directory"
 echo "  2. Run /onboard-codebase <path-to-codebase> to wire it up"
-echo "  3. Then /build-llm-wiki <wiki-path> to start analyzing"
-echo "  4. /cockpit anytime to see engagement state + next actions"
+echo "  3. Then /build-llm-wiki <wiki-path> to start producing papers"
 echo ""
 echo "See GETTING_STARTED.md for a 10-minute walkthrough."

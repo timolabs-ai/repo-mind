@@ -1,16 +1,19 @@
-# Engagement Root
+# Engagement root
 
-> **First action in every new session: run `/cockpit`.** It reads the live state of this engagement — tickets, papers, memories, what's urgent — and guides you to the right next action. The system leads you. Don't skip this.
+> **First file to open in every new session: `GUIDED-TOUR.md`** — it's the top-level walkthrough showing what this engagement has produced, which papers exist, and what's open. If this is your first time in this directory, read that first.
 
 ## What this directory is
 
-This is a **knowledge-base-for-a-codebase** engagement root. It tracks the analysis of a source codebase using structured Karpathy-style papers, evidence-backed tickets, and an auditable git trail.
+This is a **repo-mind engagement root** — the output of running the `/build-llm-wiki` skill against a source codebase. It contains structured Karpathy-style papers, evidence-backed tickets, and an auditable git trail.
 
 ## Layout
 
 ```
 .
-├── CLAUDE.md        ← you are here
+├── CLAUDE.md        ← you are here (agent orientation — for AI agents)
+├── GUIDED-TOUR.md   ← human orientation — read first on every session
+├── SYNTHESIS.md     ← cross-paper analysis (once Tranche ≥ 3)
+├── KB-MAP.canvas    ← Obsidian visual map (auto-regenerated)
 ├── tools/           ← orchestrator.py, linear_sync.py, ticket_parsers.py, signal.sh
 ├── tickets/         ← findings, bugs, recommendations (per-codebase prefix)
 ├── memory/          ← engagement context (loaded by every session)
@@ -22,16 +25,15 @@ This is a **knowledge-base-for-a-codebase** engagement root. It tracks the analy
 └── JOURNAL.md       ← append-only event log (communication channel)
 ```
 
-## Three Skills
+## The two skills this engagement was built with
 
-- **`/cockpit`** — front door. Run first. Shows state, proposes next action.
-- **`/build-llm-wiki`** — runs the analysis cycle (Survey → Confirm → Draft → Interview → Patch → Stress-test).
-- **`/onboard-codebase`** — sets up a new codebase for analysis (you've already done this if this dir exists).
+- **`/onboard-codebase`** — set up a new codebase for analysis (already done if this directory exists).
+- **`/build-llm-wiki`** — run the analysis cycle (Survey → Confirm → Draft → Interview → Patch → Stress-test). One tranche produces one paper.
 
 ## Protocol
 
-1. Run `/cockpit` → see what's next
-2. Follow the cockpit's recommendation (validate a bug, start a tranche, answer an interview question)
-3. Every commit auto-pushes to git origin + Linear (via hooks). Linear is the team cockpit; Linear edits get overwritten on the next commit — **markdown is the source of truth**.
-4. If stuck, run `tools/signal.sh --block "description"` to flag the observer
-5. When done, run `tools/signal.sh --done "milestone"` to mark progress
+1. **Read `GUIDED-TOUR.md`** first — what's been produced, what's still open.
+2. **Pick your action**: start a new tranche (`/build-llm-wiki .`), answer a pending decision ticket, validate a critical finding, or patch a paper.
+3. **Every commit** auto-pushes to git origin + Linear (if configured) via hooks. Linear edits get overwritten on the next commit — **markdown is the source of truth**.
+4. **If stuck**: `tools/signal.sh --block "description"` to flag an observer watching via git fetch.
+5. **When done**: `tools/signal.sh --done "milestone"` to mark progress.

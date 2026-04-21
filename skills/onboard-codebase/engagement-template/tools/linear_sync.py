@@ -3,7 +3,7 @@
 
 Local markdown files in the engagement root's tickets/, memory/, tickets/decisions/ are the
 authoritative source of truth. This script pushes their state into a Linear workspace as
-a team-cockpit view layer. Push-only in v1; Linear edits do not flow back — they will be
+an optional team ticket board. Push-only in v1; Linear edits do not flow back — they will be
 overwritten on the next commit. Document this clearly to teammates using Linear.
 
 Commands:

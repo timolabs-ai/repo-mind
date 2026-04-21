@@ -2,13 +2,15 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-skills-5c6ac4)](https://claude.ai/code)
-[![Linear](https://img.shields.io/badge/Linear-team%20cockpit-5e6ad2)](https://linear.app)
+[![Linear](https://img.shields.io/badge/Linear-integration-5e6ad2)](https://linear.app)
 [![Last Commit](https://img.shields.io/github/last-commit/timolabs-ai/repo-mind)](https://github.com/timolabs-ai/repo-mind/commits/main)
 [![Issues](https://img.shields.io/github/issues/timolabs-ai/repo-mind)](https://github.com/timolabs-ai/repo-mind/issues)
 
-**A codebase should have a memory. `repo-mind` gives it one.**
+**Reviewer-grade architectural papers for any legacy codebase, in 1–3 hours per paper.**
 
-Point three Claude Code skills at any repo. In 1-3 hours per tranche the factory produces a citation-grounded knowledge base (Karpathy-style papers, every finding linking to `file:LINE-LINE`), a ticket stream that syncs into Linear so your team can work findings like normal issues, and a POSTMORTEM that feeds back into the skill so the next run starts smarter.
+Two Claude Code skills. You point them at a repo you inherited (the 5-year-old Spring monolith, the 800K-line Python service, the Node app nobody fully understands). The factory produces Karpathy-style papers — every claim cited at `file:LINE-LINE`, every finding ranked by confidence tier, every recommendation linked to a ticket. Good for migration planning, architectural review, due diligence, new-engineer onboarding, or just "what's actually in here, and what's broken."
+
+Optional Linear integration syncs tickets into your team's board so findings get worked as real issues.
 
 ```bash
 cd /path/to/your-repo
@@ -32,13 +34,25 @@ YOUR-REPO-wiki/
 └── POSTMORTEM.md                  # feeds back into the skill; next tranche is faster
 ```
 
-…and in your Linear workspace: every ticket + decision + memory file as a real Linear Issue with the correct priority, state, labels, and project, so teammates work findings the same way they work bugs.
+If Linear is configured: every ticket + decision + memory file also appears as a Linear Issue with correct priority, state, labels, and project — your team works findings the same way they work any issue.
 
 **Inspect a real run** → [`worked/keycloak-spi/`](./worked/keycloak-spi/) — survey pass over `keycloak/keycloak` at a pinned SHA, 5 findings + 3 recommendations + 12 file:LINE citations you can verify yourself.
 
 ---
 
-## The three skills
+## Who this is for
+
+- **Tech leads / architects** inheriting a codebase with >3 years of accumulated complexity
+- **Engineers planning a migration** (Java 8 → 21, Spring 2 → 3, Python 2 → 3, framework X → Y) who need to know what to preserve vs. scrap *before* writing a line of migration code
+- **Teams onboarding new engineers** who currently take 2+ weeks to become productive
+- **Consultants doing due diligence** on an acquired / audited / reviewed codebase
+- **Anyone with a codebase that's outgrown the docs** — where `README.md` was last updated 18 months ago and nobody remembers why half the decisions were made
+
+Less useful for: greenfield projects, codebases you already know cold, single-file scripts, or "give me an answer in 30 seconds" questions (use Claude Code directly).
+
+---
+
+## Two skills
 
 **`/onboard-codebase`** — Runs once per codebase. Detects tech stack (multi-signal file markers), writes `.mcp.json` (Repomix always; JavaLens for Java), writes `.repomixignore` (language-specific), bootstraps engagement infra from the template (tools, git hooks, Linear sync), runs a hardcoded-credentials pre-flight grep.
 
@@ -54,11 +68,9 @@ YOUR-REPO-wiki/
 
 Output per tranche: ~4-12K words across 8 section files, tickets for every finding + recommendation (severity, linked refs), and a POSTMORTEM. POSTMORTEM deltas fold back into the skill's `workflow.md` — **each run starts smarter than the last**.
 
-**`/cockpit`** — Runs anytime the operator is unsure what to do next. Detects engagement root, reads live state (orchestrator, git, Linear, pending decisions, critical bugs), gives a 4-bullet radar sweep + one recommended action + 2-3 alternatives.
-
 ---
 
-## Team cockpit (Linear)
+## Linear integration (optional)
 
 Every ticket, decision, and memory file synced from git → Linear by the post-commit hook, in real time. Linear gets:
 
@@ -128,9 +140,9 @@ This turns the KB from *the agent may read AGENTS.md* into *the agent is nudged 
 
 | Piece | State |
 |---|---|
-| 3 Skills (`/onboard-codebase`, `/build-llm-wiki`, `/cockpit`) | ✅ Working |
+| 2 Skills (`/onboard-codebase`, `/build-llm-wiki`) | ✅ Working |
 | Engagement template | ✅ Working |
-| Linear integration (push-only, idempotent, team cockpit) | ✅ Working (smoke-tested end-to-end) |
+| Linear integration (push-only, idempotent) | ✅ Working (smoke-tested end-to-end) |
 | MCP server (11 tools) | ✅ Absorbed from earlier `repo-brain` R&D |
 | 6-check validator | ✅ Absorbed |
 | Multi-format exporter + AGENTS.md KB-first preamble | ✅ Working |
@@ -180,7 +192,7 @@ See [`case-studies/`](./case-studies/) for the long-form write-ups.
 ## The four surfaces
 
 - **Git** (machine truth) — every ticket, decision, memory, paper update is a commit; ticket IDs allocated from git history; nothing disputed
-- **Linear** (team cockpit) — GraphQL-backed board auto-populated from git; workflow states + labels + priorities; teammates work issues in Linear, but Linear edits get overwritten on next commit (git wins)
+- **Linear** (team ticket board, optional) — GraphQL-backed board auto-populated from git; workflow states + labels + priorities; teammates work issues in Linear, but Linear edits get overwritten on next commit (git wins)
 - **File system** (editor) — wiki lives as markdown (Obsidian, VSCode, any editor); wikilinks work across papers
 - **MkDocs** (optional publish) — turns the wiki into a searchable static site
 

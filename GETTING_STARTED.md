@@ -10,11 +10,11 @@ cd ~/factory
 ./install.sh
 ```
 
-This copies 3 Skills into `~/.claude/skills/`. Verify:
+This copies 2 Skills into `~/.claude/skills/`. Verify:
 
 ```bash
 ls ~/.claude/skills/
-# should show: build-llm-wiki  cockpit  onboard-codebase
+# should show: build-llm-wiki  onboard-codebase
 ```
 
 ## 1. Onboard a codebase
@@ -125,15 +125,19 @@ The Skill runs the 7-step per-tranche cycle:
 
 First tranche takes ~2 hours. Subsequent tranches are faster — each POSTMORTEM feeds back into the Skill's workflow.
 
-## 5. When you're not sure what's next — /cockpit
+## 5. When you return to an engagement after a gap
+
+After a few days or weeks away, orient yourself from the wiki root:
 
 ```bash
 cd /path/to/wiki-dir
-claude
-/cockpit
+cat GUIDED-TOUR.md          # top-level walkthrough, the first file to open
+cat POSTMORTEM.md           # last tranche's reflection — what still needs fixing
+ls tickets/open/            # what's still open
+git log --oneline -10       # what's changed recently
 ```
 
-The cockpit reads your engagement state, shows a 4-bullet radar sweep, and proposes one recommended action with 2-3 alternatives. It works in any engagement that follows the factory layout.
+If Linear is configured, the engagement's Linear project has the same picture in a dashboard view.
 
 ---
 

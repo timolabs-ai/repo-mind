@@ -2,7 +2,7 @@
 """orchestrator.py — Single entry point for engagement ticket operations.
 
 This is the **protocol** for the engagement's machine truth. Git is the authoritative
-ledger of ticket IDs and engagement state; Linear is the team cockpit view layer
+ledger of ticket IDs and engagement state; Linear is an optional team ticket board
 (Airtable is supported as a legacy alternative); this script is the only supported
 way to create, classify, and sync tickets.
 

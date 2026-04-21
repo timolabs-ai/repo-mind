@@ -147,6 +147,6 @@ Rationale: consensus-layer findings (above) ranked by severity. The full ticket 
 ## Pointers
 
 - Back to: [[GUIDED-TOUR]] · `KB-MAP.canvas` (open in Obsidian) · `../ai_showcase/index.html`
-- Next action: `/cockpit` for a live radar sweep + recommended action.
+- Next action: pick a paper from [[GUIDED-TOUR]] or start a new tranche with `/build-llm-wiki .`.
 
 *Last updated: {{LAST_UPDATED}} · Tranches: {{N_PAPERS}} · Factory: [repo-mind]({{REPO_MIND_URL}})*

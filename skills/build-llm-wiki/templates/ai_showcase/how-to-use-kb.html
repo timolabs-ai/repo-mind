@@ -51,7 +51,7 @@ Then read ai_knowledge_base/patterns/controller-pattern.md and add a new GET end
 following that convention."</code></pre>
 
 <h2>4. Through slash commands</h2>
-<p>The three repo-mind skills (<code>/cockpit</code>, <code>/onboard-codebase</code>, <code>/build-llm-wiki</code>) all read the KB when they're invoked. <code>/cockpit</code> especially uses <code>kb_health</code> + annotations/ to decide what to recommend next.</p>
+<p>The two repo-mind skills (<code>/onboard-codebase</code>, <code>/build-llm-wiki</code>) both read the KB on invocation. <code>/build-llm-wiki</code> uses <code>kb_health</code> + annotations/ to select the next cluster and avoid proposing a cluster already covered in prior tranches.</p>
 
 <div class="card">
   <h3>First-session checklist</h3>
