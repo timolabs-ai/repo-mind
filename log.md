@@ -18,7 +18,7 @@ See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md fo
 - Added ⚠ ARCHIVE banners to `repo-brain/DIRECTION.md`, `repo-brain/POSITION.md`, `repo-brain/README.md` to prevent accidental public use.
 - Revised Month 1 plan: 4 OSS case studies (Keycloak Week 1, Langflow Week 2, Superset Week 3, Ghost Week 4) instead of team engagements.
 - Scaffolded `case-studies/spring-keycloak.md` with `{{TODO}}` placeholders waiting for the actual factory run this week.
-- Hero demo repositioned from `timolabs.github.io/dms-showcase` (impossible — proprietary data) to `timolabs.github.io/keycloak-showcase` (Apache 2.0, publishable).
+- Hero demo repositioned from `timolabs-ai.github.io/dms-showcase` (impossible — proprietary data) to `timolabs-ai.github.io/keycloak-showcase` (Apache 2.0, publishable).
 - Next: clone keycloak/keycloak, pin SHA, run /onboard-codebase + /build-llm-wiki, fill in the case study, publish the showcase.
 
 ## 2026-04-21 (later — factory work done autonomously)

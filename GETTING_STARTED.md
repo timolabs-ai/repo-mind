@@ -5,7 +5,7 @@ This walks you from a cold install to your first paper on any codebase.
 ## 0. Install (one-time)
 
 ```bash
-git clone https://github.com/timolabs/repo-mind.git ~/factory
+git clone https://github.com/timolabs-ai/repo-mind.git ~/factory
 cd ~/factory
 ./install.sh
 ```

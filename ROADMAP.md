@@ -21,7 +21,7 @@ Validated on reference engagements (proprietary, non-public). Public proof comes
 ### Month 1 (April → May)
 - Ship `repo-mind` public on GitHub
 - Absorb repo-brain's useful modules (MCP server, validator, exporter) into `skills/build-llm-wiki/tools/`
-- Publish a Keycloak-derived `ai_showcase/` as live GitHub Pages demo (`timolabs.github.io/keycloak-showcase`)
+- Publish a Keycloak-derived `ai_showcase/` as live GitHub Pages demo (`timolabs-ai.github.io/keycloak-showcase`)
 - Build 3 stack-packs: FastAPI, Flask, Express (all backend-like-Spring, easy ports)
 - Run factory on 3 real team repos from existing 10+ engineer network
 - One public write-up per engagement

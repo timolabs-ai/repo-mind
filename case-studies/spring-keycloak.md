@@ -154,7 +154,7 @@ cd keycloak
 git checkout 024a9026e63fe57a48aea9e692c974356cbb43cd
 
 # 2. Install the factory (one-time)
-git clone https://github.com/timolabs/repo-mind.git ~/factory
+git clone https://github.com/timolabs-ai/repo-mind.git ~/factory
 cd ~/factory && ./install.sh
 
 # 3. Verify the 3 SPI interface files exist
@@ -200,7 +200,7 @@ All verified against pinned SHA `024a9026e63fe57a48aea9e692c974356cbb43cd`:
 
 ## Hero showcase
 
-Once the `/build-llm-wiki` tranche completes and the `ai_showcase/` artifact is generated, it will publish to **timolabs.github.io/keycloak-showcase** — 7 browsable HTML views over the generated KB.
+Once the `/build-llm-wiki` tranche completes and the `ai_showcase/` artifact is generated, it will publish to **timolabs-ai.github.io/keycloak-showcase** — 7 browsable HTML views over the generated KB.
 
 ## Next steps
 

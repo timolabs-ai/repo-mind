@@ -11,9 +11,9 @@ See ROADMAP.md for long-horizon. See TODO.md for daily tasks.
 **Ship repo-mind publicly, publish 4 OSS case studies with verifiable citations on household-name repos (Keycloak / Langflow / Superset / Ghost), publish a Keycloak-derived live showcase demo, launch with 1 write-up per case.**
 
 Success criterion at end of month:
-- `github.com/timolabs/repo-mind` is public with >20 stars from organic discovery
+- `github.com/timolabs-ai/repo-mind` is public with >20 stars from organic discovery
 - 4 published case studies in `case-studies/` on real OSS repos with `file:LINE-LINE` citations verifiable at pinned commit SHAs
-- `timolabs.github.io/keycloak-showcase` is live (the `ai_showcase/` artifact produced by running the factory on Keycloak)
+- `timolabs-ai.github.io/keycloak-showcase` is live (the `ai_showcase/` artifact produced by running the factory on Keycloak)
 - 4 public write-ups published (one per case study)
 - No proprietary-project names anywhere in the public surface
 - repo-brain is absorbed; only one product exists externally
@@ -28,7 +28,7 @@ Success criterion at end of month:
 
 - Monday-Tuesday: README + LICENSE already in place; flip GitHub to public; add topics
 - Tuesday-Wednesday: clone `keycloak/keycloak`, pin a commit SHA, run `/onboard-codebase .`, run `/build-llm-wiki .` on one cluster (candidate: Keycloak's adapter subsystem or token validation subsystem)
-- Wednesday-Thursday: write `case-studies/spring-keycloak.md`; generate `ai_showcase/` viewer from the Keycloak KB; publish to `timolabs.github.io/keycloak-showcase`
+- Wednesday-Thursday: write `case-studies/spring-keycloak.md`; generate `ai_showcase/` viewer from the Keycloak KB; publish to `timolabs-ai.github.io/keycloak-showcase`
 - Thursday-Friday: launch content — 1 blog + 1 tweet + 1 LinkedIn. Link repo-mind + Keycloak case + showcase demo. Three screenshots: 7-step cycle, a Keycloak paper finding, the SPA.
 
 **Week 1 deliverable: repo-mind public + Keycloak case study + live Keycloak showcase + launch post.**
@@ -110,7 +110,7 @@ Success criterion at end of month:
 | `case-studies/fastapi-langflow.md` | NEW — Week 2 |
 | `case-studies/flask-superset.md` | NEW — Week 3 |
 | `case-studies/express-ghost.md` | NEW — Week 4 |
-| `timolabs/keycloak-showcase` (separate GitHub Pages repo) | NEW — Week 1 |
+| `timolabs-ai/keycloak-showcase` (separate GitHub Pages repo) | NEW — Week 1 |
 | `RETROSPECTIVE-2026-05.md` | NEW — end of month |
 
 ---

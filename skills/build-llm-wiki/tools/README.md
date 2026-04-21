@@ -53,4 +53,4 @@ python -m skills.build-llm-wiki.tools.exporter --format all
 
 ## History
 
-Originally built as the standalone `github.com/timolabs/repo-brain` Python package. As repo-mind became the primary product (see `DIRECTION.md` in the factory root), these runtime helpers were absorbed into the skill they serve. The standalone `repo-brain` repo is now a stub pointing here.
+Originally built as the standalone `github.com/timolabs-ai/repo-brain` Python package. As repo-mind became the primary product (see `DIRECTION.md` in the factory root), these runtime helpers were absorbed into the skill they serve. The standalone `repo-brain` repo is now a stub pointing here.

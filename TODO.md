@@ -10,7 +10,7 @@ See PLAN.md for weekly theme. See ROADMAP.md for horizon.
 
 ### Priority 1 — make public
 
-- [ ] Flip GitHub visibility to public (`gh repo edit timolabs/repo-mind --visibility public`)
+- [ ] Flip GitHub visibility to public (`gh repo edit timolabs-ai/repo-mind --visibility public`)
 - [ ] Add GitHub topics: `claude-code`, `codebase-intelligence`, `llm-wiki`, `engagement-system`, `karpathy`, `knowledge-base`
 - [ ] Verify README renders cleanly on github.com
 
@@ -29,8 +29,8 @@ See PLAN.md for weekly theme. See ROADMAP.md for horizon.
 - [ ] Run `/onboard-codebase .` — produces `.mcp.json` + sibling `KEYCLOAK_WIKI/`
 - [ ] Run `/build-llm-wiki KEYCLOAK_WIKI` — 7-step tranche cycle on the chosen cluster
 - [ ] Generate the `ai_showcase/` artifact (7 HTML pages + `kb-data.js`) from the Keycloak KB
-- [ ] Create a new GitHub repo `timolabs/keycloak-showcase`, push the showcase there
-- [ ] Enable GitHub Pages on `timolabs/keycloak-showcase`; verify all 7 pages render at `timolabs.github.io/keycloak-showcase`
+- [ ] Create a new GitHub repo `timolabs-ai/keycloak-showcase`, push the showcase there
+- [ ] Enable GitHub Pages on `timolabs-ai/keycloak-showcase`; verify all 7 pages render at `timolabs-ai.github.io/keycloak-showcase`
 - [ ] Write `case-studies/spring-keycloak.md` with the 8 sections, every `file:LINE-LINE` verified against the pinned SHA
 - [ ] Update `case-studies/README.md` — move Keycloak from "Queued" to "Published"
 - [ ] Update `README.md` status table — mark Spring stack-pack Published / Week 1 shipped
