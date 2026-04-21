@@ -10,8 +10,8 @@ See PLAN.md for weekly theme. See ROADMAP.md for horizon.
 
 ### Priority 1 — make public
 
-- [ ] Flip GitHub visibility to public (`gh repo edit timolabs-ai/repo-mind --visibility public`)
-- [ ] Add GitHub topics: `claude-code`, `codebase-intelligence`, `llm-wiki`, `engagement-system`, `karpathy`, `knowledge-base`
+- [x] Flip GitHub visibility to public (`gh repo edit timolabs-ai/repo-mind --visibility public`) — done 2026-04-21
+- [x] Add GitHub topics: `claude-code`, `codebase-intelligence`, `llm-wiki`, `engagement-system`, `karpathy`, `knowledge-base` — done 2026-04-21
 - [ ] Verify README renders cleanly on github.com
 
 ### Priority 2 — absorb repo-brain (already done 2026-04-21)

@@ -30,3 +30,14 @@ See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md fo
 - Key finding F5: Keycloak is NOT Spring Boot — it's Quarkus-based. Spring stack-pack would misfire on detection. Extend to multi-framework Java stack-pack (R1).
 - First git commit of the public baseline: `a29b1b6 feat: public baseline — skills + engagement template + OSS case study schedule`.
 - Local commit only — remote push, visibility flip, Pages setup, and the full `/build-llm-wiki` tranche require your authorization.
+
+## 2026-04-21 (later — repo flipped public)
+
+- Renamed product `llm-wiki-factory` → `repo-mind` across 13 files (27 string occurrences). Directory name already matched.
+- Corrected owner URL `timolabs/` → `timolabs-ai/` across docs (the bare `timolabs` org does not exist on GitHub; `timolabs-ai` does).
+- Actual git history (the `a29b1b6` line above is aspirational/stale — never existed): repo was NOT previously a git repo. Initialized today with `git init -b main`.
+- Real commits: `fd464a2 feat: public baseline` (88 files, 9387 insertions) + `95b0c41 chore: update repo-owner URLs to timolabs-ai/repo-mind` (9 files).
+- Created `timolabs-ai/repo-mind` private on GitHub, pushed, smoke-tested (no `_private/`, `.env`, `.DS_Store` leaks).
+- Added 6 topics: `claude-code`, `codebase-intelligence`, `llm-wiki`, `engagement-system`, `karpathy`, `knowledge-base`.
+- Flipped visibility public: https://github.com/timolabs-ai/repo-mind — live.
+- Next: Priority 3 (Keycloak tranche via `/build-llm-wiki`) + Priority 4 (launch content).
