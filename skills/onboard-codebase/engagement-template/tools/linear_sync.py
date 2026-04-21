@@ -60,8 +60,19 @@ LINEAR_TITLE_LIMIT = 255
 SEVERITY_TO_PRIORITY = {"critical": 1, "high": 2, "medium": 3, "low": 4}
 URGENCY_TO_PRIORITY = {"blocking": 1, "soon": 2, "whenever": 4}
 
-# Our status names → workflow state name + Linear state type
-STATUS_TO_STATE = {
+# State strategy — two modes, selected via LINEAR_STATE_MODE in linear.env:
+#
+#   create (default) — add 6 repo-mind-specific workflow states to the team.
+#                      Gives clean semantic separation but clutters the team's
+#                      board if it already has other states.
+#
+#   reuse            — map repo-mind's 6 statuses onto the team's existing Linear
+#                      default states. No new states created. Some statuses share
+#                      a Linear state (in-review + in-progress both → In Progress).
+#
+# Each entry: (state_name, linear_type, position, color). The tuple values beyond
+# state_name are used only in `create` mode when adding the state.
+STATUS_TO_STATE_CREATE = {
     "triage":      ("Triage",      "triage",     0, "#e85d75"),
     "ready":       ("Ready",       "unstarted",  1, "#5e6ad2"),
     "in-progress": ("In Progress", "started",    2, "#f2c94c"),
@@ -69,6 +80,26 @@ STATUS_TO_STATE = {
     "resolved":    ("Resolved",    "completed",  4, "#4cb782"),
     "closed":      ("Closed",      "canceled",   5, "#95a2b3"),
 }
+
+# Reuse mode: map onto Linear's 5 default states (Backlog, Todo, In Progress, Done,
+# Canceled). 'in-review' collapses to 'In Progress'.
+STATUS_TO_STATE_REUSE = {
+    "triage":      ("Backlog",     "backlog",    0, "#bec2c8"),
+    "ready":       ("Todo",        "unstarted",  1, "#e2e2e2"),
+    "in-progress": ("In Progress", "started",    2, "#f2c94c"),
+    "in-review":   ("In Progress", "started",    2, "#f2c94c"),
+    "resolved":    ("Done",        "completed",  3, "#5e6ad2"),
+    "closed":      ("Canceled",    "canceled",   4, "#95a2b3"),
+}
+
+# Selected at runtime by cmd_init / push based on env['LINEAR_STATE_MODE'].
+# Default: create (back-compat with earlier docs). Tests set LINEAR_STATE_MODE=reuse.
+STATUS_TO_STATE = STATUS_TO_STATE_CREATE
+
+
+def _select_state_map(env: dict[str, str]) -> dict[str, tuple[str, str, int, str]]:
+    mode = (env.get("LINEAR_STATE_MODE") or "create").lower()
+    return STATUS_TO_STATE_REUSE if mode == "reuse" else STATUS_TO_STATE_CREATE
 
 # Type labels (one per ticket type) + decision/memory meta-types.
 TYPE_LABELS = {f"type:{t}": "#5e6ad2" for t in TICKET_TYPES}
@@ -139,7 +170,7 @@ mutation TeamCreate($input: TeamCreateInput!) {
 """
 
 Q_STATES = """
-query WorkflowStates($teamId: String!) {
+query WorkflowStates($teamId: ID!) {
   workflowStates(filter: { team: { id: { eq: $teamId } } }) {
     nodes { id name type position }
   }
@@ -156,7 +187,7 @@ mutation WorkflowStateCreate($input: WorkflowStateCreateInput!) {
 """
 
 Q_LABELS = """
-query IssueLabels($teamId: String!) {
+query IssueLabels($teamId: ID!) {
   issueLabels(filter: { team: { id: { eq: $teamId } } }) {
     nodes { id name color }
   }
@@ -173,7 +204,7 @@ mutation IssueLabelCreate($input: IssueLabelCreateInput!) {
 """
 
 Q_PROJECTS = """
-query Projects($teamId: String!) {
+query Projects($teamId: ID!) {
   projects(filter: { accessibleTeams: { some: { id: { eq: $teamId } } } }) {
     nodes { id name }
   }
@@ -190,7 +221,7 @@ mutation ProjectCreate($input: ProjectCreateInput!) {
 """
 
 Q_ISSUES_BY_TITLE_PREFIX = """
-query IssuesByTitlePrefix($teamId: String!, $prefix: String!) {
+query IssuesByTitlePrefix($teamId: ID!, $prefix: String!) {
   issues(
     filter: { team: { id: { eq: $teamId } }, title: { startsWith: $prefix } }
     first: 50
@@ -201,7 +232,7 @@ query IssuesByTitlePrefix($teamId: String!, $prefix: String!) {
 """
 
 Q_ISSUES_COUNT_BY_LABEL = """
-query IssueCount($teamId: String!, $labelName: String!) {
+query IssueCount($teamId: ID!, $labelName: String!) {
   issues(filter: {
     team: { id: { eq: $teamId } }
     labels: { some: { name: { eq: $labelName } } }
@@ -309,22 +340,36 @@ def cmd_init(client: LinearClient, env: dict[str, str]) -> None:
         print(f"  ✓ Created team {team_key} (id={team_id})")
 
     print()
-    print("─── Init: workflow states ───")
+    state_map = _select_state_map(env)
+    mode = (env.get("LINEAR_STATE_MODE") or "create").lower()
+    print(f"─── Init: workflow states (mode={mode}) ───")
     existing_states = get_states_by_name(client, team_id)
-    for status_key, (name, state_type, position, color) in STATUS_TO_STATE.items():
-        if name in existing_states:
-            print(f"  ✓ State '{name}' exists")
-            continue
-        resp = client.graphql(M_STATE_CREATE, {
-            "input": {
-                "teamId": team_id,
-                "name": name,
-                "type": state_type,
-                "position": float(position),
-                "color": color,
-            }
-        })
-        print(f"  ✓ Created state '{name}' ({state_type}) id={resp['workflowStateCreate']['workflowState']['id']}")
+    if mode == "reuse":
+        # Verify that each target state already exists (we don't create anything in reuse mode).
+        needed = {name for (name, _, _, _) in state_map.values()}
+        missing = [n for n in needed if n not in existing_states]
+        if missing:
+            print(f"  ⚠  Reuse mode but missing state(s) in team: {missing}")
+            print(f"     Existing states: {sorted(existing_states.keys())}")
+            print(f"     Tell the user to create the missing state(s) in Linear, or switch LINEAR_STATE_MODE=create.")
+        else:
+            print(f"  ✓ All {len(needed)} target state(s) exist in team — nothing to create")
+    else:
+        # create mode — add any state that's missing by name.
+        for status_key, (name, state_type, position, color) in state_map.items():
+            if name in existing_states:
+                print(f"  ✓ State '{name}' exists")
+                continue
+            resp = client.graphql(M_STATE_CREATE, {
+                "input": {
+                    "teamId": team_id,
+                    "name": name,
+                    "type": state_type,
+                    "position": float(position),
+                    "color": color,
+                }
+            })
+            print(f"  ✓ Created state '{name}' ({state_type}) id={resp['workflowStateCreate']['workflowState']['id']}")
 
     print()
     print("─── Init: labels ───")
@@ -448,9 +493,10 @@ def _ticket_input(
     project_id: str,
     states: dict[str, str],
     labels: dict[str, str],
+    state_map: dict[str, tuple[str, str, int, str]],
 ) -> dict[str, Any]:
     title = _clip_title(f"[{fields['Ticket ID']}] {fields['Title']}")
-    state_name = STATUS_TO_STATE.get(fields.get("Status", "triage"), STATUS_TO_STATE["triage"])[0]
+    state_name = state_map.get(fields.get("Status", "triage"), state_map["triage"])[0]
     state_id = states.get(state_name)
     priority = SEVERITY_TO_PRIORITY.get(fields.get("Severity", "medium"), 3)
 
@@ -481,10 +527,12 @@ def _decision_input(
     project_id: str,
     states: dict[str, str],
     labels: dict[str, str],
+    state_map: dict[str, tuple[str, str, int, str]],
 ) -> dict[str, Any]:
     title = _clip_title(f"[{fields['Question ID']}] {fields.get('Question', '')[:200]}")
     answered = bool((fields.get("Answer") or "").strip())
-    state_name = "Resolved" if answered else "In Progress"
+    # Route through the same mode-aware map as tickets: answered → resolved, unanswered → in-progress.
+    state_name = state_map["resolved" if answered else "in-progress"][0]
     state_id = states.get(state_name)
     priority = URGENCY_TO_PRIORITY.get(fields.get("Urgency", "soon"), 2)
 
@@ -511,9 +559,11 @@ def _memory_input(
     project_id: str,
     states: dict[str, str],
     labels: dict[str, str],
+    state_map: dict[str, tuple[str, str, int, str]],
 ) -> dict[str, Any]:
     title = _clip_title(f"[MEM/{fields['Memory Name']}] {fields.get('Description', '')[:200]}")
-    state_id = states.get("Ready")  # memory default: Ready (i.e. "current")
+    # Memory default: the "ready" equivalent under the current state_map.
+    state_id = states.get(state_map["ready"][0])
     label_ids: list[str] = []
     if "type:memory" in labels:
         label_ids.append(labels["type:memory"])
@@ -566,13 +616,14 @@ def cmd_push(client: LinearClient, env: dict[str, str]) -> None:
     states = get_states_by_name(client, team_id)
     labels = get_labels_by_name(client, team_id)
     projects = get_projects_by_name(client, team_id)
+    state_map = _select_state_map(env)
 
     project_name = engagement_project_name(env)
     project_id = projects.get(project_name)
     if not project_id:
         sys.exit(f"Project '{project_name}' not found in team {team_key} — run `init` first, or set LINEAR_PROJECT_NAME.")
 
-    print(f"─── Push: team={team_key} project='{project_name}' ───")
+    print(f"─── Push: team={team_key} project='{project_name}' state_mode={(env.get('LINEAR_STATE_MODE') or 'create')} ───")
     created = 0
     updated = 0
     errors: list[str] = []
@@ -581,7 +632,7 @@ def cmd_push(client: LinearClient, env: dict[str, str]) -> None:
     for p in find_ticket_files():
         try:
             fields = parse_ticket(p, clip_limit=LINEAR_DESC_LIMIT)
-            payload = _ticket_input(fields, team_id, project_id, states, labels)
+            payload = _ticket_input(fields, team_id, project_id, states, labels, state_map)
             action, ident = _upsert_issue(client, team_id, f"[{fields['Ticket ID']}]", payload)
             if action == "created":
                 created += 1
@@ -595,7 +646,7 @@ def cmd_push(client: LinearClient, env: dict[str, str]) -> None:
     for p in find_decision_files():
         try:
             fields = parse_decision(p, clip_limit=LINEAR_DESC_LIMIT)
-            payload = _decision_input(fields, team_id, project_id, states, labels)
+            payload = _decision_input(fields, team_id, project_id, states, labels, state_map)
             action, ident = _upsert_issue(client, team_id, f"[{fields['Question ID']}]", payload)
             if action == "created":
                 created += 1
@@ -609,7 +660,7 @@ def cmd_push(client: LinearClient, env: dict[str, str]) -> None:
     for p in find_memory_files():
         try:
             fields = parse_memory(p, clip_limit=LINEAR_DESC_LIMIT)
-            payload = _memory_input(fields, team_id, project_id, states, labels)
+            payload = _memory_input(fields, team_id, project_id, states, labels, state_map)
             action, ident = _upsert_issue(client, team_id, f"[MEM/{fields['Memory Name']}]", payload)
             if action == "created":
                 created += 1
