@@ -36,7 +36,7 @@ YOUR-REPO-wiki/
 
 If Linear is configured: every ticket + decision + memory file also appears as a Linear Issue with correct priority, state, labels, and project — your team works findings the same way they work any issue.
 
-**Inspect a real run** → [`worked/keycloak-spi/`](./worked/keycloak-spi/) — survey pass over `keycloak/keycloak` at a pinned SHA, 5 findings + 3 recommendations + 12 file:LINE citations you can verify yourself.
+**Inspect a real run** → [`worked/repo-mind-linear-sync-chain/`](./worked/repo-mind-linear-sync-chain/) — **full factory tranche on repo-mind's own source** (dogfood). 7,038-word 8-section paper, 6 findings (0 AMBIGUOUS, 4 EXTRACTED, 2 INFERRED), 3 recommendations, measured POSTMORTEM cost (12 min wall-clock), every citation verifiable at SHA `b39cab9`. Also: [`worked/keycloak-spi/`](./worked/keycloak-spi/) — Survey pass on `keycloak/keycloak` with 12 file:LINE citations.
 
 ---
 

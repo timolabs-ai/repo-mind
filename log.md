@@ -31,6 +31,24 @@ See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md fo
 - First git commit of the public baseline: `a29b1b6 feat: public baseline — skills + engagement template + OSS case study schedule`.
 - Local commit only — remote push, visibility flip, Pages setup, and the full `/build-llm-wiki` tranche require your authorization.
 
+## 2026-04-21 (later — Experiment 3: dogfood factory on repo-mind itself)
+
+First real factory-on-real-codebase run. Cluster: `linear-sync-chain` (tools/linear_sync.py + ticket_parsers.py + orchestrator.py + .githooks/*, 1806 LOC).
+
+**Output** (committed to `worked/repo-mind-linear-sync-chain/`):
+- 8-section Karpathy paper — 7,038 words, lint clean (0 W5 warnings)
+- 6 findings: F1 GraphQL typing regression (EXTRACTED 0.98, already fixed 9eac87d), F2 three-tier decomposition (INFERRED 0.85), F3 title-prefix dedup fragility (EXTRACTED 0.95), F4 POSIX-only fcntl dependency undocumented (EXTRACTED 1.00), F5 accidental backend-contract cleanliness (INFERRED 0.85), F6 parameterized clip function (EXTRACTED 0.98)
+- 3 recommendations: R1 GraphQL test suite, R2 document state-mode choice in GETTING_STARTED, R3 formalize backend-author contract
+- 9 tickets (one per finding + recommendation)
+- POSTMORTEM with **measured** wall-clock (12 min), workflow-step audit, 3 skill-deltas proposed for Tranche 2 (Delta A: aim for ≥1 AMBIGUOUS; Delta B: "what surprised me" subsection; Delta C: instrument tokens)
+- Stress-test: 3/3 questions answerable from paper alone. PASSED.
+
+**What this proves:** the factory produces the kind of paper it claims to produce, on a codebase the operator knows cold. Every finding is verifiable. Zero findings were pre-written.
+
+**Compounding baseline established.** This is the first T1 data point. Tranche 2 should measure against it.
+
+**Engagement wiki:** lives at `~/Documents/am/btt/repo-mind-wiki/` as a sibling git repo (two-git-repos pattern). Not pushed to GitHub — staying local. Paper + POSTMORTEM + tickets + Canvas copied into public repo under `worked/repo-mind-linear-sync-chain/` as inspectable evidence.
+
 ## 2026-04-21 (pre-launch critical review cuts)
 
 After a full critical review, cut surface that wasn't earning its keep.
