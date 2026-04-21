@@ -41,6 +41,40 @@ Actions:
 
 Actions:
 - Glob the source files for this cluster.
+
+### Paper-naming convention — use architectural motifs
+
+**Name papers for the architectural phenomenon surfaced, not the code location.** The paper is *about* the pattern, not *about* the folder.
+
+Good paper slugs:
+- `auth-chain` — a linear flow (login → session → refresh → logout)
+- `crypto-perimeter` — a boundary / trust-zone (everywhere encryption enters + exits)
+- `domain-entity-fleet` — a copy-paste multiple (N entities sharing a broken pattern)
+- `god-service-fleet` — oversized classes exceeding a convention
+- `module-wiring` — DI topology / module dependency structure
+- `transaction-boundary` — cross-cutting concern interface
+- `multi-tenancy-perimeter` — the tenant-scoping surface
+
+Bad paper slugs (avoid):
+- `user-service` — names a folder, not a phenomenon
+- `billing-module` — names code location
+- `api-layer` — names an architectural layer without identifying what's notable about it
+
+Common motif vocabulary to reach for during Survey:
+
+| Suffix | Use for |
+|---|---|
+| `-chain` | Linear flow through N stages (auth-chain, save-chain, validation-chain) |
+| `-perimeter` | Boundary where a concern enters + exits (crypto-perimeter, multi-tenancy-perimeter) |
+| `-fleet` | Copy-paste multiples with drift (entity-fleet, service-fleet, config-fleet) |
+| `-wiring` | Module / DI / registration topology (module-wiring, service-wiring) |
+| `-boundary` | Cross-cutting interface (transaction-boundary, async-boundary) |
+| `-pipeline` | Multi-stage async/batch processing (ingest-pipeline, report-pipeline) |
+
+Why this matters: a reader opening `papers/auth-chain/` knows they're reading about *the chain*, not "everything in the auth module". Papers named by motif are also easier to synthesize across (SYNTHESIS.md) because the motif names name the cross-cutting pattern directly.
+
+If the cluster doesn't match any of these motifs, name it for what it actually is — but still avoid folder names. `controller-return-type-drift`, `hibernate-filter-omissions`, `threadlocal-leak-surface` are all fine.
+
 - For each candidate file:
   - If `.md`: Read the first ~50 lines and the headings (`grep "^#"`). Note the size in tokens (rough estimate: 1 word ≈ 1.3 tokens).
   - If `.pptx.txt` or `.txt`: Read the first ~50 lines.
@@ -213,7 +247,22 @@ Commit the patches.
 - Drafted by: Claude (Skill build-llm-wiki)
 ```
 
-Commit.
+### 6a. Extend GUIDED-TOUR.md
+
+The factory maintains a top-level `<wiki>/GUIDED-TOUR.md` — the first file a new reader opens. On every tranche:
+
+- **First tranche:** copy `~/.claude/skills/build-llm-wiki/templates/GUIDED-TOUR.md` into `<wiki>/GUIDED-TOUR.md` and fill in the top-level metrics + the first tranche's subsection.
+- **Subsequent tranches:** append a new `## Tranche <N> — <paper-title>` block following the template shape (headline findings, wiki-links, ticket range). Update the engagement metrics table.
+
+The operator may hand-edit the tour between tranches; preserve their edits and only rewrite the template-structured sections.
+
+### 6b. Regenerate KB-MAP.canvas
+
+Run `python3 ~/.claude/skills/build-llm-wiki/templates/scripts/regenerate-kb-map.py <wiki>` (or the copy installed at `<wiki>/scripts/regenerate-kb-map.py`). This reads `<wiki>/papers/` and rewrites `<wiki>/KB-MAP.canvas` with one ring-laid-out card per paper plus a central hub. Idempotent — safe to call anytime.
+
+The Canvas is a visual wall-chart consumed by humans opening Obsidian; it's the stakeholder-ready single-view of the engagement.
+
+Commit the updated GUIDED-TOUR.md + KB-MAP.canvas alongside the paper section files.
 
 ## 7. Stress test
 
@@ -231,6 +280,27 @@ The user judges each answer correct/incorrect/useful. If any fail:
 - If it's a structure gap → consider whether the section template needs improvement (potential Skill iteration)
 
 If all 3 pass, **declare Tranche N done**. Otherwise iterate.
+
+### 7b. Synthesis prompt (fires only when Tranche ≥ 3)
+
+After the third (and every subsequent) tranche completes, prompt the user to draft or refresh `<wiki>/SYNTHESIS.md`:
+
+> "You've shipped {{N}} papers. Cross-paper synthesis has signal now — want me to draft SYNTHESIS.md? It walks the emergent patterns across all {{N}} papers, names where the three layers (docs / papers / tickets) agree vs. diverge, and produces a prioritized fix-first queue. ~20 minutes of agent time + 10 minutes of human review."
+
+If they approve:
+- Copy `~/.claude/skills/build-llm-wiki/templates/SYNTHESIS.md` to `<wiki>/SYNTHESIS.md` (first-ever synthesis only — existing content preserved).
+- Read every paper's `00-abstract.md` + `05-findings.md` + `07-recommendations.md` to populate:
+  - The engagement metrics table (per-paper row)
+  - Cross-paper pattern section (the emergent findings that no single paper captures)
+  - Consensus surface (where docs + papers + tickets agree — highest-confidence items)
+  - Divergence surface (where they disagree — follow-up candidates)
+  - Fix-first prioritization queue
+- Ask the user 2-3 open questions: *"What's the single most worrying pattern across the papers?"* / *"Are there concerns from any layer that haven't shown up in tickets yet?"* — their answers go into the Divergence section.
+- Commit the result.
+
+If they decline: note it in the log and proceed. Future tranches re-prompt.
+
+With < 3 papers: skip this step silently (no synthesis signal yet).
 
 ### 7a. Cost report — append to POSTMORTEM.md
 

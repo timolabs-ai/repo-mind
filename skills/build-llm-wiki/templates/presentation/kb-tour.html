@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ENGAGEMENT_NAME}} — How to use the KB</title>
+<link rel="stylesheet" href="../ai_showcase/_shared.css">
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+  .deck { position: relative; width: 100vw; height: 100vh; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    overflow: auto;
+  }
+  .slide.active { display: flex; }
+  .slide h1 { font-size: 42px; margin-bottom: 20px; line-height: 1.15; }
+  .slide h1 span { color: var(--green); }
+  .slide h2 { font-size: 28px; border-top: none; padding-top: 0; }
+  .slide .lede { font-size: 20px; color: var(--muted); max-width: 820px; margin-bottom: 20px; }
+  .slide pre { font-size: 15px; }
+  .slide .two-col { margin-top: 20px; }
+  .slide ul li { font-size: 17px; margin-bottom: 8px; }
+  .nav { position: fixed; bottom: 20px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 13px; }
+  .nav .counter { color: var(--green); font-weight: 600; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--green); transition: width 0.3s; }
+  .slide .click-left, .slide .click-right { position: absolute; top: 0; bottom: 0; width: 30%; cursor: pointer; z-index: -1; }
+  .slide .click-left { left: 0; } .slide .click-right { right: 0; }
+  .key { background: var(--card); border: 1px solid var(--border); padding: 2px 8px; border-radius: 4px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="deck">
+
+  <section class="slide active">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>{{ENGAGEMENT_NAME}}<br><span>How to use the KB.</span></h1>
+    <p class="lede">Four ways to consume this engagement — pick whichever fits your session shape. No sign-up, no new tools, just the files and one MCP config.</p>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>1. Automatically via <code>CLAUDE.md</code>.</h1>
+    <p class="lede">Open the project in Claude Code. The agent reads <code>CLAUDE.md</code> on session start. Our preamble tells it to consult the KB before grepping, cite <code>file:LINE</code>, prefer MCP tools over raw reads.</p>
+    <pre><code>$ cd &lt;engagement-root&gt;
+$ claude
+# You don't need to do anything else — the KB is in the agent's context.</code></pre>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>2. Explicitly via MCP tools.</h1>
+    <p class="lede">The KB ships an MCP server with 11 structured query tools. Claude Code auto-starts it (config: <code>.mcp.json</code>).</p>
+    <ul style="max-width: 900px;">
+      <li><code>kb_health</code> — freshness + coverage snapshot. Call this first.</li>
+      <li><code>kb_search &lt;keyword&gt;</code> — global search across endpoints / entities / services.</li>
+      <li><code>kb_find_endpoint &lt;path&gt;</code> — find an HTTP/API handler.</li>
+      <li><code>kb_find_service &lt;name&gt;</code> — service + dependencies + methods.</li>
+      <li><code>kb_get_pattern &lt;name&gt;</code> — canonical code pattern to copy.</li>
+      <li><code>kb_get_trace &lt;scenario&gt;</code> — end-to-end flow walkthrough.</li>
+      <li><code>kb_graph &lt;graph-name&gt;</code> — load a dependency graph directly.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>3. Directly by file reference.</h1>
+    <p class="lede">For granular control, point Claude at specific files:</p>
+    <pre><code>"Read ai_knowledge_base/registry/endpoints.json and find the handler for /api/users.
+Then read ai_knowledge_base/patterns/controller-pattern.md and add a new GET endpoint
+following that convention."</code></pre>
+    <p style="color: var(--muted); margin-top: 14px;">Same as MCP but explicit. Good for teaching a junior teammate what's in the KB.</p>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>4. Through slash commands.</h1>
+    <p class="lede">The three repo-mind skills all consult the KB:</p>
+    <ul style="max-width: 900px;">
+      <li><code>/cockpit</code> — reads live state (git + Linear + KB health), proposes your next action</li>
+      <li><code>/onboard-codebase</code> — bootstrap a new engagement (not this one — future codebases)</li>
+      <li><code>/build-llm-wiki</code> — run the next tranche on this codebase</li>
+    </ul>
+    <p class="lede" style="margin-top: 16px;">When in doubt, run <code>/cockpit</code> — it's the front door.</p>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>Live demo.</h1>
+    <p class="lede">Ask the agent:</p>
+    <pre><code>"Call kb_health and show me what's available."</code></pre>
+    <p class="lede" style="margin-top: 20px;">Then:</p>
+    <pre><code>"Call kb_find_endpoint &lt;a-path-you-care-about&gt; and show me the handler."</code></pre>
+    <p class="lede" style="margin-top: 20px;">Watch the difference: structured JSON in one call instead of 20+ tool invocations grepping files.</p>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>Keep the KB fresh.</h1>
+    <p class="lede">After code changes, before your next AI session:</p>
+    <pre><code>$ ./ai_knowledge_base/scripts/generate-registry.sh   # ~15 sec
+$ ./ai_knowledge_base/scripts/generate-graphs.sh     # ~10 sec</code></pre>
+    <p class="lede" style="margin-top: 16px;">Weekly sanity check:</p>
+    <pre><code>$ ./ai_knowledge_base/scripts/kb-health-report.sh    # dashboard
+$ ./ai_knowledge_base/scripts/lint-kb.sh             # pass/fail</code></pre>
+    <p class="lede" style="margin-top: 16px;">Everything in one go:</p>
+    <pre><code>$ ./ai_showcase/rebuild-showcase.sh   # chains registry + graphs + Canvas + kb-data.js</code></pre>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>What NOT to do.</h1>
+    <ul style="max-width: 900px;">
+      <li>Don't hand-edit <code>registry/</code> or <code>graphs/</code> — they're auto-generated.</li>
+      <li>Don't skip the KB and grep directly — you'll burn tokens and get worse answers.</li>
+      <li>Don't trust the KB after a major refactor without regenerating.</li>
+      <li>Don't duplicate human docs into <code>ai_knowledge_base/</code> — docs are for humans, KB is for agents.</li>
+      <li>Don't edit files under <code>raw/</code> after drop — append as new files with date suffix.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <div class="click-left" onclick="prev()"></div>
+    <div class="click-right" onclick="next()"></div>
+    <h1>Questions?</h1>
+    <p class="lede" style="font-size: 18px;">Your first session checklist:</p>
+    <ol style="font-size: 18px; line-height: 2; max-width: 820px; margin-top: 16px;">
+      <li>Open the project in Claude Code. <code>CLAUDE.md</code> loads automatically.</li>
+      <li>Ask Claude: <em>"call kb_health and show me what's available"</em>.</li>
+      <li>Pick a task. Let the preamble + MCP tools handle the rest.</li>
+      <li>When in doubt: <code>/cockpit</code>.</li>
+    </ol>
+  </section>
+
+</div>
+
+<div class="nav"><span class="counter" id="counter">1 / <span id="total">9</span></span> &middot; ←/→ or click left/right half</div>
+
+<script>
+const slides = document.querySelectorAll(".slide");
+let i = 0;
+document.getElementById("total").textContent = slides.length;
+function show() {
+  slides.forEach((s, j) => s.classList.toggle("active", j === i));
+  document.getElementById("counter").firstChild.textContent = (i + 1) + " / ";
+  document.getElementById("progress").style.width = ((i + 1) / slides.length * 100) + "%";
+}
+function next() { if (i < slides.length - 1) { i++; show(); } }
+function prev() { if (i > 0) { i--; show(); } }
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") next();
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") prev();
+  else if (e.key === "Home") { i = 0; show(); }
+  else if (e.key === "End") { i = slides.length - 1; show(); }
+});
+show();
+</script>
+</body>
+</html>

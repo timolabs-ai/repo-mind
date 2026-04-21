@@ -70,6 +70,23 @@ The cockpit doesn't write anything. It routes.
 
 ## The engagement template
 
+### Two-git-repos pattern
+
+Every repo-mind engagement uses **two separate git repositories**, living as siblings:
+
+```
+/path/to/<codebase>/         ← source codebase, its own git, UNTOUCHED by the factory
+/path/to/<codebase>-wiki/    ← engagement root, its own git, owned by repo-mind
+```
+
+This is intentional and load-bearing. Three reasons:
+
+1. **Source immutability** — the factory never modifies the source's git history. Papers, tickets, memory, POSTMORTEMs all land in the wiki. The source team's workflow is unaffected by running the factory.
+2. **Independent publication** — the wiki can be pushed to its own GitHub remote (`<owner>/<codebase>-wiki`) and made public/private independently of the source. Useful when the source is closed but the findings can be shared.
+3. **Independent retention** — the wiki's history is engagement-scoped. When the engagement ends, the wiki can be archived without touching source. When the source is archived, the wiki's findings remain retrievable.
+
+`/onboard-codebase` creates the wiki directory and optionally `git init`s it. `GETTING_STARTED.md` covers publishing the wiki to its own GitHub remote.
+
 When `/onboard-codebase` bootstraps a new engagement, it copies `skills/onboard-codebase/engagement-template/` to the target location. The template contains:
 
 - `tools/orchestrator.py` — ticket allocation, triage, sync orchestration. Uses `fcntl.flock` for multi-terminal safety. Path-parameterized via `__file__` — works from any location.

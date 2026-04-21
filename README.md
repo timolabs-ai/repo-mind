@@ -139,6 +139,10 @@ This turns the KB from *the agent may read AGENTS.md* into *the agent is nudged 
 | Domain prime substep (README/ARCHITECTURE → Survey hint) | ✅ Shipped 2026-04-21 |
 | Per-tranche cost report in POSTMORTEM | ✅ Shipped 2026-04-21 |
 | PreToolUse hook for always-on KB mode | ✅ Shipped 2026-04-21 |
+| `ai_knowledge_base/` + `ai_showcase/` templates (three-artifact output) | ✅ Shipped 2026-04-21 |
+| `GUIDED-TOUR.md` + `SYNTHESIS.md` + `KB-MAP.canvas` (human-narrative layer) | ✅ Shipped 2026-04-21 |
+| `presentation/` decks (kb-proof, kb-tour) + paper-naming convention (motifs) | ✅ Shipped 2026-04-21 |
+| `rebuild-showcase.sh` — one-command sync across all output layers | ✅ Shipped 2026-04-21 |
 | Keycloak survey ([`worked/keycloak-spi/`](./worked/keycloak-spi/)) | ✅ 5 findings (with confidence tiers) + 3 recs + 12 verified citations |
 | Spring stack-pack | 🚧 Week 1 |
 | FastAPI / Flask / Express stack-packs | 🗓️ Weeks 2-4 |

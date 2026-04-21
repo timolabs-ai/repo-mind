@@ -31,6 +31,17 @@ See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md fo
 - First git commit of the public baseline: `a29b1b6 feat: public baseline — skills + engagement template + OSS case study schedule`.
 - Local commit only — remote push, visibility flip, Pages setup, and the full `/build-llm-wiki` tranche require your authorization.
 
+## 2026-04-21 (later — DMS wiki adoption, Tier A+B+C)
+
+- Ported 3 human-narrative templates: `GUIDED-TOUR.md`, `SYNTHESIS.md`, `KB-MAP.canvas` (Obsidian Canvas JSON). All generic; no DMS business content.
+- New `scripts/regenerate-kb-map.py` — rebuilds the Canvas from `papers/` with a ring layout, smoke-tested on 0-paper and 3-paper inputs. Critical findings color-code red; non-critical green.
+- New `presentation/` template pair — `kb-proof.html` (*"what we found"*, 6-slide deck for stakeholders) and `kb-tour.html` (*"how to use it"*, 9-slide deck for team onboarding). Different mode from `ai_showcase/` — decks are live-presentation; showcase is browse.
+- Paper-naming convention added to workflow §1c Survey: name by architectural motif (`X-chain`, `X-perimeter`, `X-fleet`, `X-wiring`, `X-boundary`), not by code location. Papers are about phenomena, not folders.
+- New workflow steps: §6a extends GUIDED-TOUR.md after every tranche; §6b regenerates KB-MAP.canvas; §7b prompts SYNTHESIS.md draft only when Tranche ≥ 3 (cross-paper synthesis has no signal earlier).
+- New `ai_showcase/rebuild-showcase.sh` — one-command chain: regenerate registry → graphs → Canvas → kb-data.js → stamp `{{SHOWCASE_LAST_BUILT}}` tokens in HTML. Smoke-tested end-to-end.
+- Obsidian config parity: added `canvas: true` + `bookmarks: true` to `core-plugins.json` so KB-MAP.canvas renders on first open.
+- `GETTING_STARTED.md` + `ARCHITECTURE.md` now explicitly document the two-git-repos pattern (source + wiki = separate repos). README status table updated with four new shipped rows.
+
 ## 2026-04-21 (later — Linear integration)
 
 - Added `tools/linear_sync.py` (GraphQL, stdlib-only): `init` (team + workflow states + labels + per-engagement Project), `push` (upsert Issues by title-prefix), `verify`, `status`. ~470 LOC.

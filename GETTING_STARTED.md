@@ -92,6 +92,15 @@ git add .
 git commit -m "bootstrap: engagement root"
 ```
 
+> **The wiki is its own git repository** — separate from the source codebase's git. This is intentional: the source stays untouched (no factory-generated files pollute the source's git history), and the wiki's git history is its own engagement log. The two repos live side-by-side (`/path/to/source/` + `/path/to/source-wiki/`) and don't share history.
+>
+> To publish the wiki to its own GitHub remote:
+> ```bash
+> cd /path/to/wiki-dir
+> gh repo create <owner>/<codebase>-wiki --private --source=. --remote=origin --push
+> ```
+> Keep the wiki repo private initially — findings can include sensitive architectural detail until you've reviewed them for publication.
+
 The hooks:
 - **pre-commit**: validates all ticket/memory/decision files parse cleanly (via `tools/ticket_parsers.py validate`) + scans for staged credentials (Linear API keys, PATs, private keys)
 - **post-commit**: auto-pushes to Linear when `tickets/` or `memory/` change (falls back to Airtable if that's the backend configured)

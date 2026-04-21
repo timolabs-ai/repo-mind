@@ -13,9 +13,11 @@
   "command-palette": true,
   "editor-status": true,
   "starred": true,
+  "bookmarks": true,
   "outline": true,
   "word-count": true,
   "file-recovery": true,
+  "canvas": true,
   "publish": false,
   "sync": false
 }
