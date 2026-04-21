@@ -1,0 +1,17 @@
+{
+  "_comment": "repo-mind — PreToolUse hook fragment. Merges into Claude Code's settings.json so the agent consults the KB before grepping. Replace {{WIKI_ROOT}} with the absolute path to the engagement's wiki directory.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '\\n[repo-mind] Before using Glob/Grep: consult AGENTS.md + papers/ at {{WIKI_ROOT}} first. The KB likely has the answer. Cite file:LINE for claims.\\n' >&2",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

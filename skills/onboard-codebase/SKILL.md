@@ -169,6 +169,61 @@ Tell the user explicitly:
 
 **On (C):** skip. Record in the pre-flight that engagement infra was not created.
 
+## Step 7b — Offer to install the PreToolUse KB-first hook
+
+After (A) or (B), offer to install a Claude Code `PreToolUse` hook that fires before every Glob/Grep tool call. The hook emits a short reminder to stderr:
+
+> *[repo-mind] Before using Glob/Grep: consult AGENTS.md + papers/ at `<wiki-path>` first. The KB likely has the answer. Cite file:LINE for claims.*
+
+This is how the KB goes from opt-in (the agent may or may not read AGENTS.md) to default-on (the agent is nudged toward the KB on every exploration command). Inspired by Graphify's PreToolUse-hook pattern; addresses the "agent grep-walks past the KB" failure mode.
+
+**Ask the user via AskUserQuestion:**
+
+> "Install a PreToolUse hook in `~/.claude/settings.json` so Claude is reminded to consult this engagement's KB before every Glob/Grep?
+> (A) Yes — install it globally. The reminder fires on any repo, not just this one. The reminder is just a stderr line; it doesn't block tool use.
+> (B) Yes — install it scoped to this engagement only (writes to `<chosen-target>/.claude/settings.json` instead of global).
+> (C) No — skip. I can install it later with `python3 tools/install_hook.py`."
+
+**On (A) or (B):** read the template, substitute `{{WIKI_ROOT}}` with the engagement's wiki path, and **merge** (don't overwrite) into the target settings.json. Preserve any existing `hooks` keys the user already has. If `PreToolUse` already contains an entry for our hook (matched by the `[repo-mind]` marker in the command), skip silently.
+
+```bash
+# Pseudocode — the actual merge must be a JSON-aware merge, not a string replace.
+TEMPLATE=~/.claude/skills/onboard-codebase/templates/claude-pretooluse-hook.json
+TARGET=~/.claude/settings.json   # or <chosen-target>/.claude/settings.json for engagement-scope
+
+python3 -c '
+import json, sys, pathlib
+template_path, target_path, wiki_root = sys.argv[1:4]
+template = json.loads(pathlib.Path(template_path).read_text())
+# Substitute {{WIKI_ROOT}} in every command string
+def subst(obj):
+    if isinstance(obj, dict): return {k: subst(v) for k, v in obj.items()}
+    if isinstance(obj, list): return [subst(x) for x in obj]
+    if isinstance(obj, str): return obj.replace("{{WIKI_ROOT}}", wiki_root)
+    return obj
+template = subst(template)
+target = json.loads(pathlib.Path(target_path).read_text()) if pathlib.Path(target_path).exists() else {}
+# Merge: preserve all existing hooks, append ours if not present
+target.setdefault("hooks", {}).setdefault("PreToolUse", [])
+marker = "[repo-mind]"
+already_present = any(
+    any(marker in h.get("command", "") for h in entry.get("hooks", []))
+    for entry in target["hooks"]["PreToolUse"]
+)
+if not already_present:
+    target["hooks"]["PreToolUse"].extend(template["hooks"]["PreToolUse"])
+pathlib.Path(target_path).write_text(json.dumps(target, indent=2))
+print(f"Hook merged into {target_path}")
+' "$TEMPLATE" "$TARGET" "$WIKI_ROOT"
+```
+
+**On (C):** skip. Record in the pre-flight that the hook was not installed.
+
+Tell the user explicitly:
+- "The hook writes a reminder to stderr before every Glob/Grep tool call. It doesn't block anything."
+- "To disable later: remove the `[repo-mind]`-tagged entry from the `PreToolUse` array in `<settings.json path>`."
+- "To make the KB actively useful to the agent: run `python3 <wiki-path>/tools/exporter/exporter.py` after each tranche to regenerate AGENTS.md + CLAUDE.md + .cursor/rules."
+
 ## Step 8 — Security pre-flight scan (from T5 POSTMORTEM)
 
 Grep the codebase for common hardcoded-secret patterns. Any hits become immediate-priority tickets:

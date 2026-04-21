@@ -14,6 +14,8 @@ Heuristics (each match raises an advisory warning, not a hard error):
   W3 — Statement is <40 words (likely a bullet, not an observation)
   W4 — Statement has no analytical term
        (because/via/through/decouples/enables/tension/constraint/pattern/...)
+  W5 — Missing confidence tier (EXTRACTED / INFERRED / AMBIGUOUS) or
+       score (0.00-1.00). Every Finding must declare trust level.
 
 False positives are expected. The script's job is to draw human attention
 to Findings that MIGHT be feature-bulleted, not to reject papers. Exit 0
@@ -36,7 +38,11 @@ import sys
 from pathlib import Path
 
 FINDING_HEADING_RE = re.compile(
-    r"^##\s+(?:F\d+\b|Finding\s+\d+\b)",
+    # Accepts all three forms found in the wild:
+    #   ## F1 — headline
+    #   ## Finding 1: headline
+    #   ## Finding F1: headline  (the template style)
+    r"^##\s+(?:F\d+\b|Finding\s+(?:F?\d+)\b)",
     re.IGNORECASE,
 )
 CITATION_RE = re.compile(
@@ -46,6 +52,15 @@ CITATION_RE = re.compile(
 )
 ENUM_START_RE = re.compile(
     r"^\s*(?:\*\*)?(?:it\s+)?(supports|provides|includes|contains|has|offers|allows|exposes|ships)\b",
+    re.IGNORECASE,
+)
+CONFIDENCE_RE = re.compile(
+    # Accept both **Confidence**: X and **Confidence:** X — colon either inside or outside bold.
+    r"\*\*Confidence:?\*\*:?\s*(EXTRACTED|INFERRED|AMBIGUOUS)\b",
+    re.IGNORECASE,
+)
+SCORE_RE = re.compile(
+    r"\*\*Score:?\*\*:?\s*(\d(?:\.\d+)?)\b",
     re.IGNORECASE,
 )
 ANALYTICAL_TERMS = frozenset(
@@ -169,6 +184,37 @@ def check_finding(heading: str, body: str) -> list[str]:
             "W4 no analytical term in statement "
             '(e.g. "because", "via", "decouples", "enables", "tension")'
         )
+
+    conf_match = CONFIDENCE_RE.search(body)
+    score_match = SCORE_RE.search(body)
+    if not conf_match or not score_match:
+        missing_parts = []
+        if not conf_match:
+            missing_parts.append("**Confidence**: EXTRACTED|INFERRED|AMBIGUOUS")
+        if not score_match:
+            missing_parts.append("**Score**: 0.XX")
+        warnings.append(
+            f"W5 missing confidence tier — add: {' · '.join(missing_parts)}"
+        )
+    elif score_match:
+        try:
+            score = float(score_match.group(1))
+            tier = conf_match.group(1).upper() if conf_match else ""
+            # Sanity-check score vs. tier ranges from the template
+            if tier == "EXTRACTED" and not (0.95 <= score <= 1.00):
+                warnings.append(
+                    f"W5 score {score} outside EXTRACTED range 0.95-1.00"
+                )
+            elif tier == "INFERRED" and not (0.60 <= score <= 0.90):
+                warnings.append(
+                    f"W5 score {score} outside INFERRED range 0.60-0.90"
+                )
+            elif tier == "AMBIGUOUS" and not (0.10 <= score <= 0.30):
+                warnings.append(
+                    f"W5 score {score} outside AMBIGUOUS range 0.10-0.30"
+                )
+        except ValueError:
+            pass
 
     return warnings
 

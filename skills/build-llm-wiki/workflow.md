@@ -10,6 +10,35 @@ The workflow has **7 substeps**. They are sequential. Do not skip the Survey or 
 
 **Goal**: Understand what's in the cluster *before* committing to a paper outline.
 
+### 1a. Domain prime (before anything else)
+
+Before globbing code, read the *project's* top-level orientation material. This gives Survey a vocabulary for the codebase's domain so cluster proposals are grounded in what the project says it is, not what the agent guesses from filenames.
+
+Actions:
+- Read `README.md`, `ARCHITECTURE.md`, and any `docs/*.md` at top level. Skim only; no full-read.
+- Extract the 3-5 most frequently repeated domain nouns (e.g. for Keycloak: "SPI", "provider", "realm", "Quarkus", "adapter").
+- Write a one-paragraph domain hint to `<wiki>/memory/domain-prime.md` with frontmatter `type: project`. Cite the source docs.
+- **This hint is then prepended to every cluster-proposal and Draft prompt** for the rest of the tranche.
+
+If no README or ARCHITECTURE exists: say so explicitly in `memory/domain-prime.md` and proceed — the absence is itself a signal (factory-delta candidate: "codebase has no README; confirmed with user").
+
+### 1b. Rationale-grep (before globbing for cluster files)
+
+Extract the rationale the team has already written — in code comments — before any analysis begins. This often contains decade-old knowledge that nobody has written down elsewhere.
+
+Actions:
+- Run a rationale-grep across the codebase (or at least the cluster scope if it's tightly bounded):
+  ```bash
+  grep -rn --include='*.java' --include='*.py' --include='*.js' --include='*.ts' \
+    --include='*.go' --include='*.rs' --include='*.rb' --include='*.kt' \
+    -E '(# |// |/\* *|\* *)(WHY|NOTE|HACK|TODO|XXX|FIXME|HISTORY): *' <cluster-root>
+  ```
+- Select the **top 10-20 most substantive hits** — skip trivial TODOs like `# TODO: rename variable`, keep meaty ones like `# WHY: we can't use ServiceLoader here because OSGi`.
+- Pre-populate `papers/<cluster>/02-background.md` §2.4 with the chosen hits as `file.ext:LINE` citations.
+- If 0 substantive hits: record "no surviving rationale comments in the cluster" in §2.4 — this itself is a finding worth flagging.
+
+### 1c. Cluster selection (the original Survey — globs files, picks themes)
+
 Actions:
 - Glob the source files for this cluster.
 - For each candidate file:
@@ -99,6 +128,16 @@ For each section:
 - Cite sources via `[[08-references#F1]]` style links
 - For `06-discussion.md`: add explicit `### Yogesh's read [INTERNAL]` placeholder subsections to fill in during the interview
 
+### Confidence tiers on every Finding
+
+For `05-findings.md` specifically: every Finding **must** include a `**Confidence**: EXTRACTED | INFERRED | AMBIGUOUS · **Score**: 0.XX` line between Evidence and Source.
+
+- **EXTRACTED** (0.95–1.00) — literal, reproducible observation. Any reviewer can re-run the grep or open the file at the cited LINE and see the finding. No interpretation between code and claim.
+- **INFERRED** (0.60–0.90) — cross-references 2+ sources OR connects code structure to design intent. Reasonable, but another reviewer could disagree on framing. Use the lower end (0.60-0.75) when the inference chain is long.
+- **AMBIGUOUS** (0.10–0.30) — the author is uncertain; flagged for Interview or deferred to Discussion. An AMBIGUOUS finding must either become EXTRACTED/INFERRED after Patch, or be moved out of Findings (to Discussion as a hypothesis).
+
+After Draft, run `python3 ~/.claude/skills/build-llm-wiki/lint/lint-findings.py papers/<cluster>/05-findings.md`. Warning W5 fires if any Finding lacks a confidence tier. Fix before proceeding to Interview.
+
 **Commit each section as it's drafted** — clean git history, easy rollback.
 
 ## 4. Interview
@@ -159,6 +198,31 @@ The user judges each answer correct/incorrect/useful. If any fail:
 - If it's a structure gap → consider whether the section template needs improvement (potential Skill iteration)
 
 If all 3 pass, **declare Tranche N done**. Otherwise iterate.
+
+### 7a. Cost report — append to POSTMORTEM.md
+
+Before declaring the tranche done, append a **Cost (this tranche)** block to `<wiki>/POSTMORTEM.md` with concrete measurements. This anchors the compounding claim (T1 → T5 trend) in real numbers.
+
+Template:
+
+```markdown
+## Cost (Tranche N)
+
+- **Wall-clock**: X min (from Survey start to Stress-test pass)
+- **Agent turns**: N (count of assistant responses this session)
+- **Subagent count**: Z (parallel Explore/Plan agents spawned)
+- **Input tokens (approx)**: ~X (from session transcript, if visible)
+- **Output tokens (approx)**: ~Y
+- **Files read**: N
+- **Files cited in paper**: M
+- **Tokens per finding**: (input+output) / findings = Y
+- **Human time in Confirm + Interview gates**: M min
+- **False starts**: K (clusters proposed then rejected in Confirm)
+```
+
+Missing fields are allowed (not every runtime exposes token counts). For the ones the runtime DOES expose, fill them in. For the rest, the operator fills them during the POSTMORTEM review — the template is there to prompt the question.
+
+**Why this matters**: the compounding claim (tranche time and bulk trend down across runs while analytical density holds) is only believable if measured. POSTMORTEM cost blocks accumulate into a graph across tranches — that graph is the real evidence for `ROADMAP.md`'s month-3 benchmark milestone.
 
 ---
 
