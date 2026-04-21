@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-graphs.sh against SHA <sha>",
+    "totals": {"setters": 0, "readers": 0, "propagators": 0},
+    "concern": "<name of the cross-cutting concern being mapped — e.g. request-id, auth-context, tenant-id, transaction, thread-local>",
+    "schema": {
+      "node": {
+        "id": "file:line",
+        "role": "setter | reader | propagator | cleaner",
+        "field_or_variable": "the cross-cut value being set/read",
+        "scope": "thread_local | request | session | async_context | global"
+      },
+      "note": "Each engagement picks one cross-cut worth mapping. Rename the filename to match (e.g. request-id-flow.json). Multiple flows can coexist — add more files as needed."
+    }
+  },
+  "concern": "<rename this file to <concern>-flow.json and set the concern name here>",
+  "nodes": []
+}

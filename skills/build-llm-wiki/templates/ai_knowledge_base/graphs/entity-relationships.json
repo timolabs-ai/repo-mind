@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-graphs.sh against SHA <sha>",
+    "totals": {"entities": 0, "relationships": 0},
+    "schema": {
+      "node": {"id": "entity name", "table": "physical name", "file": "file:line"},
+      "edge": {
+        "from": "parent-entity",
+        "to": "child-entity",
+        "kind": "one-to-one | one-to-many | many-to-many",
+        "via_field": "field that holds the foreign key / join column",
+        "cascade": "NONE | PERSIST | MERGE | REMOVE | ALL",
+        "lazy": true
+      }
+    }
+  },
+  "nodes": [],
+  "edges": []
+}

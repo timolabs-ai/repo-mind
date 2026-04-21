@@ -1,0 +1,1 @@
+{"_meta": {"format": "jsonl", "schema_version": 1, "purpose": "Append-only log of KB feedback: drift reports, missing-entry flags, wrong-answer corrections, usefulness signals. Consumed by scripts/kb-feedback.py for aggregation. One JSON object per line. Never rewrite existing lines — only append."}}

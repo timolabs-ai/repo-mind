@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-registry.sh against SHA <sha>",
+    "totals": {"entities": 0},
+    "schema": {
+      "entity_record": {
+        "name": "PascalCase class name (or type name for non-OOP stacks)",
+        "table": "physical table / collection / topic name (nullable if not persisted)",
+        "primary_key": "[field_names]  — composite if multiple",
+        "fields": "[{name, type, nullable, default, column, constraints}]",
+        "relationships": "[{kind: one-to-one|one-to-many|many-to-many, target, via}]",
+        "filters": "[{name, applies_when, condition}]  — ORM filters, row-level security, multi-tenancy",
+        "file": "path/relative/to/repo-root.ext",
+        "line": 42
+      }
+    }
+  },
+  "entities": []
+}

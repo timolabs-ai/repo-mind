@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-registry.sh against SHA <sha>",
+    "totals": {"services": 0, "interfaces": 0},
+    "schema": {
+      "service_record": {
+        "name": "logical service name",
+        "interface": "interface / protocol / ABC name (nullable)",
+        "implementation": "concrete class / function set name",
+        "dependencies": "[{name, kind: service|entity|config|external, injected_how}]",
+        "methods": "[{name, signature, returns, visibility, annotations, file:line}]",
+        "file": "path/relative/to/repo-root.ext",
+        "line": 42,
+        "module": "which module/package owns it"
+      }
+    }
+  },
+  "services": []
+}

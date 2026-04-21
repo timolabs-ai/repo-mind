@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ENGAGEMENT_NAME}} — KB Explorer</title>
+<script src="lib/vis-network.min.js"></script>
+<script src="kb-data.js"></script>
+<style>
+:root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --green:#34d399; --blue:#60a5fa; --accent:#818cf8; --border:#334155; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); }
+.top { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
+.top h1 { font-size: 18px; }
+.top h1 a { color: var(--accent); text-decoration: none; }
+.top .search { flex: 1; max-width: 400px; }
+.top .search input { width: 100%; padding: 8px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: var(--text); }
+.layout { display: grid; grid-template-columns: 280px 1fr 320px; height: calc(100vh - 57px); }
+.sidebar { border-right: 1px solid var(--border); overflow-y: auto; padding: 16px; }
+.sidebar h3 { font-size: 12px; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+.sidebar h3:first-child { margin-top: 0; }
+.sidebar button { display: block; width: 100%; padding: 6px 10px; background: transparent; border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-size: 13px; text-align: left; margin-bottom: 4px; cursor: pointer; }
+.sidebar button:hover, .sidebar button.active { background: var(--card); border-color: var(--green); }
+#graph { height: 100%; }
+.panel { border-left: 1px solid var(--border); overflow-y: auto; padding: 16px; }
+.panel h2 { font-size: 14px; margin-bottom: 10px; color: var(--green); }
+.panel pre { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px; color: var(--muted); overflow-x: auto; white-space: pre-wrap; }
+.panel .field { margin-bottom: 10px; font-size: 13px; }
+.panel .field .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.panel .field .v { color: var(--text); margin-top: 2px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+.empty { color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1><a href="index.html">← {{ENGAGEMENT_NAME}}</a></h1>
+  <span style="color:var(--muted);font-size:13px">KB Explorer</span>
+  <div class="search"><input id="q" type="text" placeholder="Search endpoints / entities / services / queries…"></div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Graphs</h3>
+    <button data-graph="service-call-graph" class="active">Service call graph</button>
+    <button data-graph="entity-relationships">Entity relationships</button>
+    <button data-graph="module-dependencies">Module dependencies</button>
+    <h3>Layout</h3>
+    <button data-layout="hierarchical">Hierarchical</button>
+    <button data-layout="physics" class="active">Physics</button>
+    <h3>Search results</h3>
+    <div id="searchResults"><div class="empty">type to search</div></div>
+  </aside>
+
+  <div id="graph"></div>
+
+  <aside class="panel">
+    <h2>Node details</h2>
+    <div id="nodeDetails"><div class="empty">click a node to see details</div></div>
+  </aside>
+</div>
+
+<script>
+const KB = window.KB_DATA || {};
+let network = null;
+let currentGraphName = "service-call-graph";
+let currentLayout = "physics";
+
+function buildGraph(graphName) {
+  const g = KB[graphName] || {nodes: [], edges: []};
+  const nodes = (g.nodes || []).map((n, i) => ({
+    id: n.id || ("n" + i),
+    label: (n.id || n.name || "?").split("/").pop(),
+    title: JSON.stringify(n, null, 2),
+    _raw: n
+  }));
+  const edges = (g.edges || []).map(e => ({
+    from: e.from,
+    to: e.to,
+    arrows: "to",
+    title: (e.kind || "") + (e.confidence ? ` (${e.confidence})` : ""),
+    color: e.confidence === "INFERRED" ? "#fb923c" : (e.confidence === "AMBIGUOUS" ? "#f87171" : "#64748b"),
+    _raw: e
+  }));
+  const options = {
+    nodes: { shape: "dot", size: 10, font: {color: "#e2e8f0", size: 11}, color: {background: "#34d399", border: "#166534"} },
+    edges: { smooth: {enabled: true, type: "dynamic"}, width: 0.5 },
+    layout: currentLayout === "hierarchical" ? {hierarchical: {enabled: true, direction: "UD", sortMethod: "directed"}} : {hierarchical: {enabled: false}},
+    physics: { enabled: currentLayout === "physics", stabilization: {iterations: 200} }
+  };
+  if (network) network.destroy();
+  network = new vis.Network(document.getElementById("graph"), {nodes, edges}, options);
+  network.on("click", params => {
+    const panel = document.getElementById("nodeDetails");
+    if (params.nodes.length) {
+      const node = nodes.find(n => n.id === params.nodes[0]);
+      panel.innerHTML = `<div class="field"><div class="k">ID</div><div class="v">${node.id}</div></div><pre>${JSON.stringify(node._raw, null, 2)}</pre>`;
+    } else {
+      panel.innerHTML = `<div class="empty">click a node to see details</div>`;
+    }
+  });
+}
+
+function doSearch(q) {
+  const results = document.getElementById("searchResults");
+  if (!q || q.length < 2) {
+    results.innerHTML = `<div class="empty">type to search</div>`;
+    return;
+  }
+  const hits = [];
+  const needle = q.toLowerCase();
+  const lookIn = [
+    ["endpoints", (KB.endpoints || {}).modules || []],
+    ["entities", (KB.entities || {}).entities || []],
+    ["services", (KB.services || {}).services || []],
+  ];
+  for (const [cat, list] of lookIn) {
+    for (const item of list) {
+      const txt = JSON.stringify(item).toLowerCase();
+      if (txt.includes(needle)) hits.push({cat, item});
+      if (hits.length > 50) break;
+    }
+  }
+  if (!hits.length) {
+    results.innerHTML = `<div class="empty">no hits</div>`;
+    return;
+  }
+  results.innerHTML = hits.slice(0, 50).map(h =>
+    `<button>${h.cat}: ${h.item.name || h.item.id || h.item.path || "…"}</button>`
+  ).join("");
+}
+
+document.getElementById("q").addEventListener("input", e => doSearch(e.target.value));
+document.querySelectorAll("[data-graph]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-graph]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  currentGraphName = b.dataset.graph;
+  buildGraph(currentGraphName);
+}));
+document.querySelectorAll("[data-layout]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-layout]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  currentLayout = b.dataset.layout;
+  buildGraph(currentGraphName);
+}));
+
+buildGraph(currentGraphName);
+</script>
+</body>
+</html>

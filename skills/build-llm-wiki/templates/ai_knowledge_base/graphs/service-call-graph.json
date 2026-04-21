@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-graphs.sh against SHA <sha>",
+    "totals": {"services": 0, "edges": 0},
+    "schema": {
+      "node": {"id": "service name", "file": "file:line", "dependencies_out": 0, "dependents_in": 0},
+      "edge": {
+        "from": "caller-service",
+        "to": "callee-service",
+        "kind": "constructor_inject | method_call | event_emit | rpc_call",
+        "call_sites": "[file:line]",
+        "confidence": "EXTRACTED | INFERRED | AMBIGUOUS"
+      }
+    }
+  },
+  "nodes": [],
+  "edges": []
+}

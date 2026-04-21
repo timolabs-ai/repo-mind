@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ENGAGEMENT_NAME}} — AI Showcase</title>
+<style>
+:root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --green:#34d399; --blue:#60a5fa; --accent:#818cf8; --border:#334155; --orange:#fb923c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; }
+h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+h1 span { color: var(--green); }
+.sub { color: var(--muted); font-size: 16px; margin-bottom: 48px; max-width: 720px; text-align: center; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 960px; width: 100%; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; text-decoration: none; color: var(--text); transition: all 0.2s; }
+.card:hover { border-color: var(--green); transform: translateY(-2px); }
+.card h2 { font-size: 20px; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
+.card .tag { font-size: 12px; padding: 3px 10px; border-radius: 4px; font-weight: 600; }
+.card .tag.docs { background: rgba(96,165,250,0.15); color: var(--blue); }
+.card .tag.kb { background: rgba(52,211,153,0.15); color: var(--green); }
+.card .tag.vs { background: rgba(129,140,248,0.15); color: var(--accent); }
+.card .tag.orange { background: rgba(251,146,60,0.15); color: var(--orange); }
+.card .stats { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.card .stats span { color: var(--green); font-weight: 700; }
+.footer { margin-top: 48px; color: var(--muted); font-size: 13px; text-align: center; }
+.footer a { color: var(--accent); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+@media (max-width: 768px) { .cards { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<h1>{{ENGAGEMENT_NAME}} <span>AI Showcase</span></h1>
+<p class="sub">Seven views of the same codebase — documentation for humans, knowledge base for agents, and how it all holds together. Pinned at commit <code>{{PINNED_SHA}}</code>.</p>
+
+<div class="cards">
+  <a class="card" href="../ai_documentation/index.html">
+    <span class="tag docs">For humans</span>
+    <h2>Documentation</h2>
+    <p>Structured markdown covering architecture, business logic, workflows, security, deployment, and troubleshooting.</p>
+    <div class="stats">
+      <span>{{N_DOC_FILES}}</span> files
+    </div>
+  </a>
+
+  <a class="card" href="kb-explorer.html">
+    <span class="tag kb">For AI agents</span>
+    <h2>Knowledge base</h2>
+    <p>Interactive explorer over the registry + graphs. Search endpoints, entities, services, and queries. Click nodes to see their file:line.</p>
+    <div class="stats">
+      <span>{{N_ENDPOINTS}}</span> endpoints &middot; <span>{{N_ENTITIES}}</span> entities &middot; <span>{{N_SERVICES}}</span> services &middot; <span>{{N_QUERIES}}</span> queries
+    </div>
+  </a>
+
+  <a class="card" href="docs-vs-kb.html">
+    <span class="tag vs">The difference</span>
+    <h2>Docs vs knowledge base</h2>
+    <p>Side-by-side comparison: what each contains, when to use which, and why AI agents need the KB — not just docs.</p>
+    <div class="stats">
+      Documentation <span>explains</span>. Knowledge base <span>instructs</span>.
+    </div>
+  </a>
+
+  <a class="card" href="how-to-use-kb.html">
+    <span class="tag kb">Daily workflow</span>
+    <h2>How to use the KB</h2>
+    <p>Four ways to use the knowledge base with Claude Code — MCP tools, direct references, slash commands, and CLAUDE.md.</p>
+    <div class="stats">
+      <span>11</span> MCP tools &middot; <span>3</span> skills &middot; <span>auto</span> via CLAUDE.md + AGENTS.md
+    </div>
+  </a>
+
+  <a class="card" href="integrations.html">
+    <span class="tag orange">Connections</span>
+    <h2>Integrations</h2>
+    <p>How the engagement wires into Linear, GitHub, and Slack. How to add a new sync backend in ~30 minutes.</p>
+    <div class="stats">
+      Push-only &middot; idempotent &middot; <span>git</span> owns truth
+    </div>
+  </a>
+
+  <a class="card" href="how-we-built-this.html">
+    <span class="tag orange">Playbook</span>
+    <h2>How we built this</h2>
+    <p>Karpathy-style papers as architectural memory. Built with <code>repo-mind</code> — three Claude Code skills, a 7-step tranche cycle, compounding POSTMORTEMs.</p>
+    <div class="stats">
+      <span>{{N_PATTERNS}}</span> patterns &middot; <span>{{N_TRACES}}</span> traces &middot; <span>7-step</span> cycle
+    </div>
+  </a>
+
+  <a class="card" href="developer-session.html">
+    <span class="tag docs">Onboarding</span>
+    <h2>Developer &amp; lead session</h2>
+    <p>30-minute walkthrough for the team: docs vs KB, CLAUDE.md, skills, MCP server, Linear integration. Standalone — one page, full story.</p>
+    <div class="stats">
+      <span>10</span> sections &middot; <span>~30 min</span> &middot; for <span>devs + leads</span>
+    </div>
+  </a>
+</div>
+
+<div class="footer">
+  {{CODEBASE_NAME}} &middot; last built {{SHOWCASE_LAST_BUILT}} &middot; built with <a href="{{REPO_MIND_URL}}">repo-mind</a>
+</div>
+</body>
+</html>

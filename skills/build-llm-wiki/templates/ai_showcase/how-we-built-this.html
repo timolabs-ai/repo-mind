@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How we built this — {{ENGAGEMENT_NAME}}</title>
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<div class="container">
+<a class="backlink" href="index.html">← back to {{ENGAGEMENT_NAME}} showcase</a>
+
+<h1>How we built <span>this</span></h1>
+<p class="sub">The playbook — what <code>repo-mind</code> does, the 7-step tranche cycle, how POSTMORTEMs compound into faster tranches, and why the source codebase stayed read-only throughout.</p>
+
+<h2>The factory in one sentence</h2>
+<p>Three Claude Code skills — <code>/onboard-codebase</code>, <code>/build-llm-wiki</code>, <code>/cockpit</code> — point at any repo and produce three artifacts: human documentation, agent knowledge base, and a polished showcase SPA (this one).</p>
+
+<h2>The 7-step tranche cycle</h2>
+<div class="card">
+  <h3>One tranche = one paper about one architectural cluster</h3>
+  <ol>
+    <li><strong>Survey</strong> — agent explores, proposes a cluster (domain prime + rationale grep + cluster selection).</li>
+    <li><strong>Check</strong> — verifies the cluster signal (type-hierarchy count, structural diff, dependency count).</li>
+    <li><strong>Confirm</strong> — human gate. Approve / edit / reject.</li>
+    <li><strong>Draft</strong> — writes the 8-section Karpathy paper + updates <code>registry/</code> and <code>graphs/</code> JSON + emits tickets.</li>
+    <li><strong>Interview</strong> — agent asks questions only humans can answer.</li>
+    <li><strong>Patch</strong> — updates the paper + tickets with real answers.</li>
+    <li><strong>Stress-test</strong> — paper must answer the questions it raised. Fails close the tranche.</li>
+  </ol>
+  <p>Each tranche also emits a <code>POSTMORTEM.md</code> reflecting on what worked + what didn't. Deltas fold back into the skill's <code>workflow.md</code> — the factory starts smarter every run.</p>
+</div>
+
+<h2>What's on disk after all tranches</h2>
+<pre><code>&lt;engagement&gt;/
+├── papers/                        # one folder per tranche, 8 section files each
+│   └── &lt;cluster-slug&gt;/
+│       └── 00-abstract.md … 08-references.md
+├── tickets/                       # open / triage / resolved / decisions
+├── memory/                        # loaded first in every session
+├── ai_documentation/              # human-readable narrative docs
+├── ai_knowledge_base/             # agent-queryable structured layer
+│   ├── SCHEMA.md · HOW-TO-USE.md · index.json · feedback.jsonl
+│   ├── registry/ graphs/ traces/ patterns/ annotations/ raw/
+│   └── scripts/ (generate / lint / validate / health / MCP / feedback)
+├── ai_showcase/                   # this SPA
+└── POSTMORTEM.md                  # what did + didn't work</code></pre>
+
+<h2>Trust is built into every finding</h2>
+<p>Every Finding in every paper declares its confidence tier:</p>
+<ul>
+  <li><strong>EXTRACTED</strong> (0.95–1.00) — literal observation. Re-run the grep or open file:LINE and it resolves.</li>
+  <li><strong>INFERRED</strong> (0.60–0.90) — cross-reference across 2+ sources or design-intent inference.</li>
+  <li><strong>AMBIGUOUS</strong> (0.10–0.30) — flagged for Interview or deferred to Discussion. Must move up before publish.</li>
+</ul>
+<p>The lint (<code>skills/build-llm-wiki/lint/lint-findings.py</code>) enforces this on every Findings section.</p>
+
+<h2>Compounding claim</h2>
+<p>Tranche time trends down across runs. POSTMORTEM deltas accumulate in <code>skills/build-llm-wiki/workflow.md</code>. The next tranche starts with everything the previous tranches learned — domain vocabulary, rationale patterns, common gotchas, cross-cutting concerns already mapped.</p>
+
+<div class="card">
+  <h3>Anchored by real numbers (this engagement)</h3>
+  <p>See each tranche's <code>POSTMORTEM.md</code> for a <strong>Cost (Tranche N)</strong> block: wall-clock, agent turns, input/output tokens, files read/cited, tokens per finding, human gate time, false starts.</p>
+  <p>Compare across tranches — the curve should trend down while analytical density (findings/recommendations per paper) holds steady or rises.</p>
+</div>
+
+<h2>Why the source stayed read-only</h2>
+<p>The factory <em>never</em> modifies the codebase it's analyzing. Everything it produces lives in a sibling wiki directory (<code>&lt;codebase&gt;-wiki/</code> or <code>&lt;CODEBASE&gt;_WIKI/</code>). The source's git history remains yours — clean, unpolluted, identical to pre-engagement.</p>
+
+<h2>Tooling the factory uses</h2>
+<ul>
+  <li><strong>Repomix</strong> — compressed codebase packs for token-efficient reads</li>
+  <li><strong>JavaLens</strong> (Java only) — structural queries beyond what grep can reach</li>
+  <li><strong>Grep / Glob / Read</strong> — the baseline for all languages</li>
+  <li><strong>MCP server</strong> (<code>kb-mcp-server.py</code>) — how agents query this KB post-engagement</li>
+</ul>
+
+<div class="footer">
+  {{CODEBASE_NAME}} &middot; last built {{SHOWCASE_LAST_BUILT}} &middot; <a href="{{REPO_MIND_URL}}">repo-mind</a>
+</div>
+</div>
+</body>
+</html>

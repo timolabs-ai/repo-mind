@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrations — {{ENGAGEMENT_NAME}}</title>
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<div class="container">
+<a class="backlink" href="index.html">← back to {{ENGAGEMENT_NAME}} showcase</a>
+
+<h1>Integrations</h1>
+<p class="sub">How this engagement connects to external systems. All integrations are push-only, idempotent, and respect the rule: <strong>git is truth, external systems are the view</strong>.</p>
+
+<h2>Active integrations</h2>
+
+<div class="card">
+  <h3>Linear <span class="badge green">active</span></h3>
+  <p><strong>What syncs:</strong> every ticket (findings, recommendations, questions), memory file, and decision record.</p>
+  <p><strong>Direction:</strong> git → Linear only. Edits made in Linear get overwritten on next commit.</p>
+  <p><strong>How:</strong> the post-commit hook at <code>.githooks/post-commit</code> invokes <code>tools/linear_sync.py push</code> when <code>tickets/</code> or <code>memory/</code> changes.</p>
+  <p><strong>Team model:</strong> one shared team, one Project per engagement. Configurable via <code>LINEAR_STATE_MODE=create|reuse</code>.</p>
+</div>
+
+<div class="card">
+  <h3>Git / GitHub <span class="badge green">active</span></h3>
+  <p><strong>What syncs:</strong> everything. Git is the source of truth; every ticket, decision, memory, and paper update is a commit.</p>
+  <p><strong>Hooks:</strong></p>
+  <ul>
+    <li><code>pre-commit</code> — parser validation + credential pattern scan (blocks on matches)</li>
+    <li><code>post-commit</code> — appends to JOURNAL.md + pushes to cockpit (Linear) + auto-pushes to origin</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>Airtable <span class="badge orange">legacy</span></h3>
+  <p>Retained for engagements bootstrapped before the 2026-04-21 Linear default. New engagements use Linear; Airtable code remains in <code>tools/airtable_sync.py</code>.</p>
+</div>
+
+<h2>How to add a new integration</h2>
+
+<p>Every sync backend follows the same contract:</p>
+
+<ol>
+  <li>Define a <code>&lt;backend&gt;.env.example</code> with required credentials</li>
+  <li>Add <code>&lt;backend&gt;.env</code> to <code>.gitignore</code></li>
+  <li>Implement a push-only sync script with 4 verbs: <code>init</code>, <code>push</code>, <code>verify</code>, <code>status</code></li>
+  <li>Reuse the shared parsers from <code>tools/ticket_parsers.py</code> — do not duplicate</li>
+  <li>Wire the post-commit hook to call your <code>push</code> verb after Linear (not instead — chain them)</li>
+  <li>Update <code>/onboard-codebase</code> Step 7 to offer the new backend when bootstrapping</li>
+</ol>
+
+<p>Reference implementation: <code>tools/linear_sync.py</code> (GraphQL, stdlib urllib, ~470 LOC). Port from there — the structure handles auth, rate limiting, upsert-by-title-prefix, and error recovery.</p>
+
+<h2>Planned</h2>
+
+<table>
+  <thead><tr><th>Backend</th><th>Use case</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Jira</td><td>Enterprise team workflow when Linear isn't available</td><td><span class="badge orange">planned</span></td></tr>
+    <tr><td>Slack</td><td>Ticket creation alerts, daily digest, interview-question notifications</td><td><span class="badge orange">planned</span></td></tr>
+    <tr><td>Notion</td><td>Alternative human-side view for teams already in Notion</td><td><span class="badge orange">planned</span></td></tr>
+  </tbody>
+</table>
+
+<div class="footer">
+  {{CODEBASE_NAME}} &middot; last built {{SHOWCASE_LAST_BUILT}} &middot; <a href="{{REPO_MIND_URL}}">repo-mind</a>
+</div>
+</div>
+</body>
+</html>

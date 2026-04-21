@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-graphs.sh against SHA <sha>",
+    "totals": {"nodes": 0, "edges": 0},
+    "schema": {
+      "node": {"id": "module path", "kind": "module | package | bundle", "loc": 0, "file_count": 0},
+      "edge": {"from": "module-id", "to": "module-id", "kind": "imports | depends | bundles", "weight": "count of import statements"}
+    }
+  },
+  "nodes": [],
+  "edges": []
+}

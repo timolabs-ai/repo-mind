@@ -140,6 +140,39 @@ After Draft, run `python3 ~/.claude/skills/build-llm-wiki/lint/lint-findings.py 
 
 **Commit each section as it's drafted** — clean git history, easy rollback.
 
+### Draft also emits `ai_knowledge_base/` — the machine-readable layer
+
+Papers are the *prose* view of a cluster. The parallel `ai_knowledge_base/` is the *structured* view that an agent queries during future sessions — same facts, different shape, optimized for token-efficient lookups.
+
+On first-ever tranche against a codebase, scaffold `ai_knowledge_base/` by copying the template:
+
+```bash
+cp -R ~/.claude/skills/build-llm-wiki/templates/ai_knowledge_base/. <wiki>/ai_knowledge_base/
+```
+
+Then during Draft, the agent fills in (or extends):
+
+- **`registry/endpoints.json`** — every HTTP/API handler the paper's cluster touches. Structured record per plan in `templates/ai_knowledge_base/SCHEMA.md`.
+- **`registry/entities.json`** — every data entity in scope.
+- **`registry/services.json`** — every service + its dependencies + methods, with `file:LINE` for each.
+- **`registry/queries.json`** — every named query (SQL / ORM / GraphQL) in scope.
+- **`registry/config-map.json`** — config keys consumed by the cluster's code.
+- **`graphs/module-dependencies.json`**, **`service-call-graph.json`**, **`entity-relationships.json`** — graph JSON with `nodes` + `edges` arrays per the SCHEMA.
+- **One `graphs/<cross-cut>-flow.json`** for any cross-cutting concern the paper surfaces (e.g. `auth-context-flow.json`, `transaction-flow.json`). Template: `graphs/cross-cut-flow.json`.
+- **`patterns/<name>.md`** for any canonical code pattern the cluster establishes.
+- **`traces/<scenario>.md`** for each end-to-end flow the paper walks.
+- **`annotations/business-rules.md`**, **`gotchas.md`**, **`decisions.md`** — append new entries as the paper surfaces them.
+- **`index.json`** — update to list any new trace and pattern files.
+
+Keep the registry + graph shape consistent across engagements — the MCP server (`ai_knowledge_base/scripts/kb-mcp-server.py`) depends on the SCHEMA and will fail on drift.
+
+Why the parallel layer:
+- Papers are read by humans once; the KB is queried by agents every session.
+- Citations in papers link to registry records (`[[../../ai_knowledge_base/registry/services.json#ServiceName]]`), so one source of truth holds the LOC counts, file paths, dependency lists.
+- The `scripts/generate-registry.sh` + `generate-graphs.sh` tooling keeps registry and graphs fresh *between* tranches — the factory doesn't need to regenerate everything at each run.
+
+If a stack-pack exists for the codebase (`~/.claude/skills/onboard-codebase/stack-packs/<stack>/`), it ships an `extract-registry.sh` hook that `generate-registry.sh` calls. For stacks without a pack, Draft writes the JSON by hand based on the files it reads — slower but identical output shape.
+
 ## 4. Interview
 
 Ask the user 3–5 targeted questions designed to fill the gaps you identified during Survey + Draft.

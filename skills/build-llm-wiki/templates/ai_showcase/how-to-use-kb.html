@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to use the KB — {{ENGAGEMENT_NAME}}</title>
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<div class="container">
+<a class="backlink" href="index.html">← back to {{ENGAGEMENT_NAME}} showcase</a>
+
+<h1>How to use the <span>KB</span></h1>
+<p class="sub">Four ways Claude Code (and peers) consume the knowledge base. Pick whichever fits your session shape.</p>
+
+<h2>1. Automatically — via CLAUDE.md + AGENTS.md</h2>
+<p>Claude Code reads <code>CLAUDE.md</code> (and any competitor's equivalent AGENTS.md) on session start. The factory's exporter writes a KB-first preamble at the top of both, so Claude is reminded to query the KB before grepping.</p>
+<div class="card">
+  <h3>What the preamble says</h3>
+  <pre><code>Before searching raw code files, consult this KB.
+1. For architectural questions, start with ai_knowledge_base/index.json
+   or the MCP tool kb_get_overview. Escalate to Grep only if the KB lacks detail.
+2. Cite file.ext:LINE-LINE for every claim from the KB.
+3. Prefer MCP tools (kb_search, kb_find_endpoint, …) over raw file reads.
+4. AMBIGUOUS findings are hypotheses, not facts.</code></pre>
+</div>
+<p>There's nothing you need to do — just open the project. The preamble is always-on.</p>
+
+<h2>2. Explicitly — via MCP tools</h2>
+<p>The KB ships an MCP server at <code>ai_knowledge_base/scripts/kb-mcp-server.py</code>. Claude Code auto-loads it when the project is opened (config: <code>.mcp.json</code>).</p>
+<table>
+  <thead><tr><th>Tool</th><th>When to call it</th></tr></thead>
+  <tbody>
+    <tr><td><code>kb_search &lt;keyword&gt;</code></td><td>Open-ended question — search every registry at once.</td></tr>
+    <tr><td><code>kb_find_endpoint &lt;path or name&gt;</code></td><td>Find an HTTP handler by URL or controller.</td></tr>
+    <tr><td><code>kb_find_entity &lt;name&gt;</code></td><td>Find a data entity by class or table name.</td></tr>
+    <tr><td><code>kb_find_service &lt;name&gt;</code></td><td>Find a service + its dependencies + methods.</td></tr>
+    <tr><td><code>kb_find_query &lt;name&gt;</code></td><td>Find a named SQL/ORM/GraphQL query.</td></tr>
+    <tr><td><code>kb_get_pattern &lt;pattern&gt;</code></td><td>Load a canonical pattern to copy from.</td></tr>
+    <tr><td><code>kb_get_trace &lt;scenario&gt;</code></td><td>Load a traced request flow.</td></tr>
+    <tr><td><code>kb_get_gotchas [topic]</code></td><td>Known foot-guns, optionally filtered.</td></tr>
+    <tr><td><code>kb_graph &lt;graph-name&gt;</code></td><td>Load a specific dependency graph.</td></tr>
+    <tr><td><code>kb_health</code></td><td>Call first — KB freshness + coverage snapshot.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Directly — via file references</h2>
+<p>For granular control, point Claude at specific files:</p>
+<pre><code>"Read ai_knowledge_base/registry/endpoints.json and find the handler for /api/users.
+Then read ai_knowledge_base/patterns/controller-pattern.md and add a new GET endpoint
+following that convention."</code></pre>
+
+<h2>4. Through slash commands</h2>
+<p>The three repo-mind skills (<code>/cockpit</code>, <code>/onboard-codebase</code>, <code>/build-llm-wiki</code>) all read the KB when they're invoked. <code>/cockpit</code> especially uses <code>kb_health</code> + annotations/ to decide what to recommend next.</p>
+
+<div class="card">
+  <h3>First-session checklist</h3>
+  <ol>
+    <li>Open the project in Claude Code. <code>CLAUDE.md</code> loads automatically.</li>
+    <li>Ask Claude: <em>"call kb_health and show me what's available"</em>.</li>
+    <li>Pick a task. Let the preamble + MCP tools handle the rest.</li>
+  </ol>
+</div>
+
+<div class="footer">
+  {{CODEBASE_NAME}} &middot; last built {{SHOWCASE_LAST_BUILT}} &middot; <a href="{{REPO_MIND_URL}}">repo-mind</a>
+</div>
+</div>
+</body>
+</html>

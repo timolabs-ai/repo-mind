@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-registry.sh against SHA <sha>",
+    "totals": {"modules": 0, "queries": 0},
+    "schema": {
+      "query_record": {
+        "name": "query name (often <Entity>.<action>, or a custom identifier)",
+        "kind": "sql | hql | jpql | mongodb | cypher | sparql | graphql | rest",
+        "entity": "primary entity or collection (nullable for aggregation queries)",
+        "source_file": "path/to/query-file.xml|sql|py|...:line",
+        "parameters": "[{name, type, required}]",
+        "returns": "return type or result-set shape",
+        "modifies_state": "true|false  — does it write?",
+        "callers": "[file:line]  (fills in during graph gen)"
+      }
+    }
+  },
+  "modules": []
+}

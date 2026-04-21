@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docs vs Knowledge Base — {{ENGAGEMENT_NAME}}</title>
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<div class="container">
+<a class="backlink" href="index.html">← back to {{ENGAGEMENT_NAME}} showcase</a>
+
+<h1>Docs <span>vs</span> Knowledge Base</h1>
+<p class="sub">Two layers, two audiences, one source of truth. Use the right one for the right question.</p>
+
+<div class="two-col">
+  <div class="col">
+    <h3 style="color:var(--blue)">ai_documentation/</h3>
+    <p><strong>Audience:</strong> humans reading narrative.</p>
+    <p><strong>Shape:</strong> prose markdown.</p>
+    <p><strong>Answers:</strong> “how does X work?” in paragraphs with examples.</p>
+    <p><strong>When to reach for it:</strong></p>
+    <ul>
+      <li>Onboarding a new engineer</li>
+      <li>Explaining a subsystem to a stakeholder</li>
+      <li>Writing a runbook / incident post-mortem</li>
+      <li>Understanding the <em>why</em> behind a design choice</li>
+    </ul>
+    <p><strong>Count in this engagement:</strong> <strong style="color:var(--blue)">{{N_DOC_FILES}}</strong> files.</p>
+  </div>
+
+  <div class="col">
+    <h3 style="color:var(--green)">ai_knowledge_base/</h3>
+    <p><strong>Audience:</strong> AI agents doing structured queries.</p>
+    <p><strong>Shape:</strong> JSON registries + graphs + canonical patterns.</p>
+    <p><strong>Answers:</strong> “which file defines X?” / “what does Y depend on?” in exact citations.</p>
+    <p><strong>When an agent reaches for it:</strong></p>
+    <ul>
+      <li>Scaffolding a new feature following existing conventions</li>
+      <li>Tracing a call chain for debugging</li>
+      <li>Impact analysis before refactoring a shared dependency</li>
+      <li>Looking up the exact file:LINE for a symbol</li>
+    </ul>
+    <p><strong>Size in this engagement:</strong> <strong style="color:var(--green)">{{N_ENDPOINTS}}</strong> endpoints · <strong style="color:var(--green)">{{N_ENTITIES}}</strong> entities · <strong style="color:var(--green)">{{N_SERVICES}}</strong> services · <strong style="color:var(--green)">{{N_QUERIES}}</strong> queries.</p>
+  </div>
+</div>
+
+<h2>Side-by-side — same question, two answers</h2>
+
+<table>
+  <thead><tr><th>Question</th><th>Docs answers with</th><th>KB answers with</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><em>How does authentication work?</em></td>
+      <td><code>ai_documentation/SECURITY.md</code> — 3-4 paragraphs of narrative: session flow, token lifecycle, who can impersonate whom.</td>
+      <td><code>ai_knowledge_base/traces/login-flow.md</code> + <code>registry/services.json</code> — numbered call-chain steps each with a file:LINE citation.</td>
+    </tr>
+    <tr>
+      <td><em>What modifies invoice totals?</em></td>
+      <td><code>BUSINESS-LOGIC-*.md</code> — explains the rules in English.</td>
+      <td><code>graphs/service-call-graph.json</code> — edges into the invoice-service write methods, with call-site file:LINE on each edge.</td>
+    </tr>
+    <tr>
+      <td><em>Add a new REST endpoint</em></td>
+      <td><code>ARCHITECTURE.md</code> — shows the overall layering.</td>
+      <td><code>patterns/controller-pattern.md</code> — the exact boilerplate + <code>registry/endpoints.json</code> for naming conflict checks.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Why both</h2>
+<p>Docs are what a human wants to read. The KB is what an agent wants to query. Neither replaces the other. A healthy engagement maintains both, derived from the same source code.</p>
+
+<div class="card">
+  <h3 style="color:var(--green)">Rule of thumb</h3>
+  <p>If the question has a factual, structural answer (a path, a file, a list, a graph), look in the KB first. If the question is <em>conceptual</em> (why, when, what-if), look in the docs first.</p>
+  <p>When an AI agent answers a question, it cites from <em>both</em> — paragraphs from docs, file:LINE anchors from the KB.</p>
+</div>
+
+<div class="footer">
+  {{CODEBASE_NAME}} &middot; last built {{SHOWCASE_LAST_BUILT}} &middot; <a href="{{REPO_MIND_URL}}">repo-mind</a>
+</div>
+</div>
+</body>
+</html>

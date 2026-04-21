@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-registry.sh against SHA <sha>",
+    "totals": {"modules": 0, "endpoints": 0},
+    "schema": {
+      "module": "logical grouping (controller / router / router-module / service class with handlers)",
+      "endpoint_record": {
+        "path": "HTTP path or route pattern",
+        "method": "GET | POST | PUT | DELETE | PATCH | WS | RPC",
+        "handler": "fully-qualified handler name (e.g. BillingController.save)",
+        "params": "[{name, type, in: body|query|path|header, required}]",
+        "returns": "return type name or OpenAPI-style schema ref",
+        "file": "path/relative/to/repo-root.ext",
+        "line": 42,
+        "annotations": "[{name, value}]  — e.g. @Auth('admin'), @RateLimit(100)",
+        "access_groups": "[role names]  (if framework has explicit auth layer)"
+      }
+    }
+  },
+  "modules": []
+}

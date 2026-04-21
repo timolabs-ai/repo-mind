@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "generated": "YYYY-MM-DDTHH:MM:SSZ",
+    "source": "generate-registry.sh against SHA <sha>",
+    "totals": {"properties": 0, "orphans": 0},
+    "schema": {
+      "property_record": {
+        "key": "config key (property name, env var, flag)",
+        "kind": "property | env | flag | secret",
+        "default_value": "nullable",
+        "declared_in": "[path/to/config-file:line]",
+        "consumed_by": "[path/to/consuming-code.ext:line]",
+        "type": "string | int | bool | duration | list | secret",
+        "required": "true|false",
+        "description": "what this config controls (from adjacent comment, if any)"
+      },
+      "orphans_note": "entries where declared_in is non-empty but consumed_by is empty — candidate dead config"
+    }
+  },
+  "properties": []
+}
