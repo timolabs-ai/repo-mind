@@ -1,0 +1,90 @@
+name: lint
+
+# Mirror of the local pre-commit hook (.githooks/pre-commit) at the PR stage.
+# Contributors who have not run `git config core.hooksPath .githooks` still
+# get their PR rejected here on the same rule set. Scans the full tree,
+# not --staged, because CI should see everything.
+
+"on":
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+      - development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lints:
+    name: blocking lints
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: E001 — no emoji in markdown
+        run: |
+          python3 tools/lints/lint_no_emoji.py $(find . -name '*.md' \
+            -not -path './worked/*' \
+            -not -path './.claude/*' \
+            -not -path './.githooks/*' \
+            -not -path './node_modules/*' \
+            -not -path './internal/*' \
+            -not -path './.git/*')
+
+      - name: E002 — no marketing-smell words
+        run: |
+          python3 tools/lints/lint_marketing_smell.py $(find . -name '*.md' \
+            -not -path './worked/*' \
+            -not -path './.claude/*' \
+            -not -path './.githooks/*' \
+            -not -path './node_modules/*' \
+            -not -path './internal/*' \
+            -not -path './.git/*')
+
+      - name: E004 — root markdown allowlist
+        run: python3 tools/lints/lint_root_allowlist.py
+
+      - name: E003 — no secret literals (text files only)
+        run: |
+          python3 tools/lints/lint_secrets.py $(git ls-files | xargs -I{} sh -c 'test -f "{}" && file -b --mime "{}" | grep -q "text/" && echo "{}"')
+
+  ai-smell:
+    name: ai-smell (advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: W001-W004 — ai-smell prose warnings
+        continue-on-error: true
+        run: |
+          python3 tools/lints/lint_ai_smell.py $(find . -name '*.md' \
+            -not -path './worked/*' \
+            -not -path './case-studies/*' \
+            -not -path './.claude/*' \
+            -not -path './.githooks/*' \
+            -not -path './node_modules/*' \
+            -not -path './internal/*' \
+            -not -path './.git/*')

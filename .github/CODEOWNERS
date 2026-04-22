@@ -1,0 +1,4 @@
+# GitHub CODEOWNERS — auto-request review from @iiitmahesh on every PR.
+# Syntax: https://docs.github.com/repos/managing-your-repos-settings/about-code-owners
+
+*       @iiitmahesh

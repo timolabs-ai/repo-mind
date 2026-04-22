@@ -15,7 +15,7 @@ See TODO.md for actionable items. See PLAN.md for weekly plan. See ROADMAP.md fo
 
 - Deleted `case-studies/dms-spring.md` and `case-studies/csng-wipro-legacy.md` — proprietary, never should have been written as public artifacts.
 - Cleaned DMS / Wipro references from public-facing files (`README.md`, `case-studies/README.md`, `ROADMAP.md`, `PLAN.md`, `TODO.md`, `GETTING_STARTED.md`).
-- Added ⚠ ARCHIVE banners to `repo-brain/DIRECTION.md`, `repo-brain/POSITION.md`, `repo-brain/README.md` to prevent accidental public use.
+- Added ARCHIVE banners to `repo-brain/DIRECTION.md`, `repo-brain/POSITION.md`, `repo-brain/README.md` to prevent accidental public use.
 - Revised Month 1 plan: 4 OSS case studies (Keycloak Week 1, Langflow Week 2, Superset Week 3, Ghost Week 4) instead of team engagements.
 - Scaffolded `case-studies/spring-keycloak.md` with `{{TODO}}` placeholders waiting for the actual factory run this week.
 - Hero demo repositioned from `timolabs-ai.github.io/dms-showcase` (impossible — proprietary data) to `timolabs-ai.github.io/keycloak-showcase` (Apache 2.0, publishable).
@@ -90,3 +90,13 @@ After a full critical review, cut surface that wasn't earning its keep.
 - Added 6 topics: `claude-code`, `codebase-intelligence`, `llm-wiki`, `engagement-system`, `karpathy`, `knowledge-base`.
 - Flipped visibility public: https://github.com/timolabs-ai/repo-mind — live.
 - Next: Priority 3 (Keycloak tranche via `/build-llm-wiki`) + Priority 4 (launch content).
+
+## 2026-04-21 (evening — strategy v2 + internal landing polish)
+
+- Brainstorm converged on three-layer composition (Layer 2 KB = foundation, Layer 1 docs = derived, Layer 3 papers = optional audit) with dev-first / YC-style priority. Cut earlier "pick one approach" framing.
+- Designed a 4-rung adoption ladder. Rung 1 (2 min, reframe of existing `/onboard-codebase` output, zero new code) is the next move. Rung 2 (Python extractor) stays deferred — build only if colleagues hit the empty-KB wall.
+- Wrote `internal/strategy-v2.md` — canonical strategy, supersedes all prior internal strategy docs.
+- Rewrote `internal/landing/index.html` with new dev-first hero (*"repo-mind makes any codebase AI-ready. One install."*), three-layer grid with Layer 2 featured as FOUNDATION, adoption-ladder section, updated Graphify FAQ.
+- Refreshed `internal/README.md` to index: strategy-v2.md, pitch-kit.md, launch-content.md, colleague-dms-draft.md, landing/.
+- Agents dispatched (parallel) for `notes.md` rewrite, `launch-content.md` drafts (HN/X/LinkedIn/Reddit/colleague DM), `pitch-kit.md` cheat-sheet, and a consistency audit of `index.html` against strategy-v2.md.
+- Next: ship Rung 1 reframe in `skills/onboard-codebase/SKILL.md` §9 + engagement-template CLAUDE.md + seed `memory/domain-prime.md.template`. Then colleague share.

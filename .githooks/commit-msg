@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# repo-mind commit-msg hook.
+#
+# Rejects commits whose message advertises Claude co-authorship (e.g.
+# `Co-Authored-By: Claude ...`, `Generated with Claude Code`, or robot-emoji
+# lines mentioning Claude). The actual pattern matching lives in
+# tools/lints/lint_no_claude_coauthor.py; this hook delegates to it and
+# formats the rejection message.
+#
+# $1 is the path to the commit-message file supplied by git.
+#
+# Escape hatch: REPO_MIND_SKIP_LINTS=1 bypasses the check.
+
+set -uo pipefail
+
+MSG_FILE="${1:-}"
+
+SKIP_VAR="${REPO_MIND_SKIP_LINTS:-}"
+if [ -n "$SKIP_VAR" ]; then
+  # Reject trivial values
+  case "$SKIP_VAR" in
+    1|true|yes|y|skip|"")
+      echo "[repo-mind commit-msg] ERROR: REPO_MIND_SKIP_LINTS must contain a reason (min 10 chars). Example: REPO_MIND_SKIP_LINTS='bulk import of upstream docs' git commit ..." >&2
+      exit 1
+      ;;
+  esac
+  # Length check
+  if [ ${#SKIP_VAR} -lt 10 ]; then
+    echo "[repo-mind commit-msg] ERROR: REPO_MIND_SKIP_LINTS reason too short (got ${#SKIP_VAR} chars, need ≥10)." >&2
+    exit 1
+  fi
+  # Log the skip to a local (gitignored) audit file
+  LOG=".git/skipped-lints.log"
+  TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  echo "$TS  commit-msg  $SKIP_VAR" >> "$LOG"
+  echo "[repo-mind commit-msg] SKIPPED — reason logged to .git/skipped-lints.log: $SKIP_VAR" >&2
+  exit 0
+fi
+
+if [[ -z "${MSG_FILE}" || ! -f "${MSG_FILE}" ]]; then
+  # No message file handed in; nothing to check.
+  exit 0
+fi
+
+# Strip comment lines (git-added help text) and blank-only content. If
+# there's nothing substantive left, let git decide what to do (it will
+# typically abort the commit on its own).
+if ! grep -qv '^[[:space:]]*#' "${MSG_FILE}" 2>/dev/null; then
+  exit 0
+fi
+if [[ -z "$(grep -v '^[[:space:]]*#' "${MSG_FILE}" | tr -d '[:space:]')" ]]; then
+  exit 0
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
+if [[ -z "${REPO_ROOT}" ]]; then
+  exit 0
+fi
+
+LINT="${REPO_ROOT}/tools/lints/lint_no_claude_coauthor.py"
+if [[ ! -f "${LINT}" ]]; then
+  echo "[repo-mind commit-msg] missing lint script: ${LINT}"
+  exit 1
+fi
+
+output=""
+rc=0
+output="$(python3 "${LINT}" "${MSG_FILE}" 2>&1)" || rc=$?
+
+if [[ "${rc}" -ne 0 ]]; then
+  echo "[repo-mind commit-msg] REJECTED — remove the Claude co-author line from your commit message and retry."
+  if [[ -n "${output}" ]]; then
+    printf '%s\n' "${output}" | sed 's/^/  /'
+  fi
+  exit 1
+fi
+
+exit 0

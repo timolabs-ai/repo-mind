@@ -37,3 +37,13 @@ This is a **repo-mind engagement root** — the output of running the `/build-ll
 3. **Every commit** auto-pushes to git origin + Linear (if configured) via hooks. Linear edits get overwritten on the next commit — **markdown is the source of truth**.
 4. **If stuck**: `tools/signal.sh --block "description"` to flag an observer watching via git fetch.
 5. **When done**: `tools/signal.sh --done "milestone"` to mark progress.
+
+## Try right now (first-session prompt)
+
+If this engagement was just created by `/onboard-codebase` and no paper exists yet, the quickest way to see value is to ask Claude a grounded question against the source directly:
+
+> *Walk me through `<entry-point-path>` in the source repo. Cite `file:LINE` for every claim. Consult the Repomix MCP before you grep.*
+
+`memory/domain-prime.md` (seeded at onboarding, enriched during `/build-llm-wiki`) holds the working hypothesis about what this codebase does — load it for Survey context.
+
+Full factory output (tiered findings, tickets, POSTMORTEM) comes from `/build-llm-wiki .` once you're ready for the 90-minute tranche.

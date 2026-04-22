@@ -4,6 +4,8 @@ Actionable items. Updated daily. Sorted by week within Month 1.
 
 See PLAN.md for weekly theme. See ROADMAP.md for horizon.
 
+> **2026-04-21 update:** `internal/strategy-v2.md` is now the canonical strategy and supersedes the earlier "Keycloak hero showcase" priority below. The next move per v2 is the **Rung 1 reframe** (1-2 hrs, zero new code) in `skills/onboard-codebase/SKILL.md` §9 + engagement-template CLAUDE.md + a new `memory/domain-prime.md.template`. Priority 3 (Keycloak) is not cancelled, but Rung 1 jumps it.
+
 ---
 
 ## Now — Week 1 (2026-04-21 → 04-27) — ship the factory + Keycloak case
@@ -22,7 +24,7 @@ See PLAN.md for weekly theme. See ROADMAP.md for horizon.
 - [x] `repo-brain/README.md` → redirect stub
 - [x] Grep proprietary project names across public directories; remove anything found (done 2026-04-21 — only `log.md` and this TODO line retain the terms, both intentionally self-referential)
 
-### Priority 2b — swap cockpit backend from Airtable to Linear (done 2026-04-21)
+### Priority 2b — swap ticket backend from Airtable to Linear (done 2026-04-21)
 
 - [x] Extract shared parsers into `tools/ticket_parsers.py` (no-op refactor of `airtable_sync.py`)
 - [x] Implement `tools/linear_sync.py` (GraphQL, stdlib-only; init/push/verify/status verbs)
