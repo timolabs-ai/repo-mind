@@ -1,0 +1,37 @@
+---
+name: domain-prime
+description: Working hypothesis about what this codebase does — seeded at onboarding, enriched during /build-llm-wiki Survey
+type: project
+scope: engagement
+---
+
+**Seeded by `/onboard-codebase` on <DATE>. Placeholder until the first `/build-llm-wiki` Survey enriches it.**
+
+## What this codebase appears to be
+
+- **Name:** `<CODEBASE_NAME>`
+- **Primary stack:** `<PRIMARY_STACK>` (secondary signals: `<SECONDARY_SIGNALS>`)
+- **Entry point (detected):** `<ENTRY_POINT_PATH>`
+- **Top-level directories:** `<TOP_DIRS>`
+
+## What I inferred at onboarding time
+
+<!--
+Fill these from the README / ARCHITECTURE.md / package.json description /
+pyproject.toml description / pom.xml description. One line each. If nothing
+is obvious, say so — "no README; will infer from Survey."
+-->
+
+- **One-line purpose:** <e.g. "Linear issue sync tool" or "unknown — no README">
+- **Named domain entities (if README mentions them):** <list, or "unknown">
+- **External systems it talks to (from imports / configs):** <list, or "unknown">
+
+## How to use this memory
+
+- `/build-llm-wiki` Survey reads this first to pick its opening cluster.
+- Replace placeholders with real observations as soon as Survey completes its first pass.
+- If the onboarding-time guess turns out wrong after Survey, keep the original here under a `## Superseded guess` heading and write the corrected view above — the delta itself is useful.
+
+## Superseded guesses
+
+<!-- Append corrections here as Survey rounds refine the picture. -->

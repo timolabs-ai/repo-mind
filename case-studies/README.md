@@ -12,14 +12,14 @@ _(None yet — rolling out Q2 2026, one per week.)_
 
 | Week | Stack | Target | File | Status |
 |---|---|---|---|---|
-| Week 1 | Java Spring | [`keycloak/keycloak`](https://github.com/keycloak/keycloak) | `spring-keycloak.md` | 🚧 In flight |
-| Week 2 | Python FastAPI | [`langflow-ai/langflow`](https://github.com/langflow-ai/langflow) | `fastapi-langflow.md` | 🗓️ Queued |
-| Week 3 | Python Flask | [`apache/superset`](https://github.com/apache/superset) | `flask-superset.md` | 🗓️ Queued |
-| Week 4 | Node Express | [`TryGhost/Ghost`](https://github.com/TryGhost/Ghost) | `express-ghost.md` | 🗓️ Queued |
-| Week 5 | React | [`excalidraw/excalidraw`](https://github.com/excalidraw/excalidraw) | `react-excalidraw.md` | 🗓️ Queued |
-| Week 6 | Go | [`go-gitea/gitea`](https://github.com/go-gitea/gitea) | `go-gitea.md` | 🗓️ Queued |
-| Week 7 | Angular | [`akveo/ngx-admin`](https://github.com/akveo/ngx-admin) | `angular-ngx-admin.md` | 🗓️ Queued |
-| Week 8 | Flutter | [`AppFlowy-IO/AppFlowy`](https://github.com/AppFlowy-IO/AppFlowy) | `flutter-appflowy.md` | 🗓️ Queued |
+| Week 1 | Java Spring | [`keycloak/keycloak`](https://github.com/keycloak/keycloak) | `spring-keycloak.md` | in progress |
+| Week 2 | Python FastAPI | [`langflow-ai/langflow`](https://github.com/langflow-ai/langflow) | `fastapi-langflow.md` | planned — week 2 |
+| Week 3 | Python Flask | [`apache/superset`](https://github.com/apache/superset) | `flask-superset.md` | planned — week 3 |
+| Week 4 | Node Express | [`TryGhost/Ghost`](https://github.com/TryGhost/Ghost) | `express-ghost.md` | planned — week 4 |
+| Week 5 | React | [`excalidraw/excalidraw`](https://github.com/excalidraw/excalidraw) | `react-excalidraw.md` | planned — week 5 |
+| Week 6 | Go | [`go-gitea/gitea`](https://github.com/go-gitea/gitea) | `go-gitea.md` | planned — week 6 |
+| Week 7 | Angular | [`akveo/ngx-admin`](https://github.com/akveo/ngx-admin) | `angular-ngx-admin.md` | planned — week 7 |
+| Week 8 | Flutter | [`AppFlowy-IO/AppFlowy`](https://github.com/AppFlowy-IO/AppFlowy) | `flutter-appflowy.md` | planned — week 8 |
 
 ## Case-study format
 

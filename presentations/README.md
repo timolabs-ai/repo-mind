@@ -43,6 +43,6 @@ These examples are intentionally specific to one engagement — that's what make
 
 - **Dark first.** All decks assume dark theme. Print styles override for PDF.
 - **One idea per slide.** If you need more than one, split.
-- **Gentle jargon.** For unfamiliar terms, use `<span class="term">name</span><span class="star">★</span>` on first use + an inline definition. Per-deck glossaries belong in the first few slides, not at the end.
+- **Gentle jargon.** For unfamiliar terms, use `<span class="term">name</span><span class="star">*</span>` on first use + an inline definition. Per-deck glossaries belong in the first few slides, not at the end.
 - **Cite data.** Metrics come from `orchestrator.py status` or `airtable_sync.py verify`. Paste the real numbers; don't invent.
 - **Check for leaks.** Before publishing: `grep -i <confidential-terms> your-deck.html`.

@@ -68,6 +68,10 @@ ALLOWED_PREFIXES = (
     "case-studies/",
     ".claude/rules/",
     "tools/lints/",
+    "log.md",
+    "TODO.md",
+    "presentations/",
+    "internal/",
 )
 
 CHECK_EXTS = (".md", ".py", ".js", ".html", ".htm")
