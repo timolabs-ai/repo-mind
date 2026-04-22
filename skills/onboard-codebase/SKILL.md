@@ -160,6 +160,22 @@ chmod +x <chosen-target>/.githooks/*
 cp <chosen-target>/tools/linear.env.example <chosen-target>/tools/linear.env
 ```
 
+**Seed `memory/domain-prime.md`** from the template. This gives Survey (in `/build-llm-wiki`) a real starting hypothesis instead of an empty slate, and also makes the first-session "Try right now" prompt land with real context.
+
+```bash
+# Copy the template and substitute placeholders with values gathered in Steps 2 + 9.
+cp <chosen-target>/memory/domain-prime.md.template <chosen-target>/memory/domain-prime.md
+# Then sed/awk (or a small Python snippet) to replace:
+#   <DATE>              → today's ISO date
+#   <CODEBASE_NAME>     → name from Step 1
+#   <PRIMARY_STACK>     → primary from Step 2
+#   <SECONDARY_SIGNALS> → secondary list from Step 2 (or "none")
+#   <ENTRY_POINT_PATH>  → entry point from Step 9's detection rules
+#   <TOP_DIRS>          → top-level dirs from Step 9
+```
+
+If the source repo has a README or ARCHITECTURE.md at root, read its first 40-60 lines and fill the "One-line purpose" / "Named domain entities" / "External systems" bullets. If no README exists, leave those as `"unknown — will infer from Survey."` — the template is designed to be refined, not to be complete at onboarding.
+
 Tell the user explicitly:
 - "Engagement infra copied to `<chosen-target>/`."
 - "Tools (`orchestrator.py`, `linear_sync.py`, `ticket_parsers.py`) are path-parameterized via `__file__` — they work from their new home without edits."
@@ -229,44 +245,79 @@ Tell the user explicitly:
 Grep the codebase for common hardcoded-secret patterns. Any hits become immediate-priority tickets:
 
 ```bash
-grep -rn --include='*.java' --include='*.py' --include='*.js' --include='*.ts' --include='*.go' --include='*.rs' -E '(DEFAULT_ENCRYPTION_KEY|PRIVATE_KEY\s*=|AWS_SECRET|AWS_ACCESS_KEY|api_key\s*=\s*["\x27][A-Za-z0-9]{20,}|password\s*=\s*["\x27][^"\x27]{6,}|BEGIN (RSA |DSA |EC |PGP )?PRIVATE KEY)' <path> 2>/dev/null | head -20
+grep -rn --include='*.java' --include='*.py' --include='*.js' --include='*.ts' --include='*.go' --include='*.rs' -E '(DEFAULT_ENCRYPTION_KEY|PRIVATE_KEY\s*=|AWS_SECRET|AWS_ACCESS_KEY|api_key\s*=\s*["\x27][A-Za-z0-9]{20,}|password\s*=\s*["\x27][^"\x27]{6,}|BEGIN (RSA |DSA |EC |PGP )?PRIVATE KEY)' <path> 2>/dev/null | head -20  # repo-mind:allowed-credential-literal
 ```
 
 Report count and top 5 matches (with file:LINE). If any found: warn the user these are critical findings that should be confirmed in the first tranche.
 
-## Step 9 — Print the pre-flight checklist
+## Step 9 — Print the "Your codebase's mind is installed" summary
 
-Output a structured checklist:
+Output a structured, action-oriented summary. The shape is: **what got installed → what I found → try something right now → next level if you want it.**
+
+Collect the signals you'll need:
+- `<codebase-name>`, `<primary>`, `<secondary signals>` — from Step 2
+- `<file-count>` — quick count, e.g., `find <path> -type f | wc -l`
+- `<top-dirs>` — 3-5 biggest directories by file count at depth 1
+- `<entry-point>` — a single concrete file, picked by this priority order:
+  1. For Python: `main.py`, `app.py`, `__main__.py`, or `src/main.py` if present
+  2. For Node/TS: the `main` or `module` field in `package.json`, else `src/index.ts`/`src/index.js`
+  3. For Java: the `@SpringBootApplication` class (grep one hit), else `Main.java`
+  4. For Go: `main.go` at root, else `cmd/*/main.go`
+  5. For Rust: `src/main.rs`
+  6. Fallback: the file with the most inbound imports from a 1-minute grep — or just the biggest source file
+
+Output:
 
 ```
 ═══════════════════════════════════════════════════════════════
-  ONBOARDING COMPLETE — <codebase-name>
+  YOUR CODEBASE'S MIND IS INSTALLED — <codebase-name>
 ═══════════════════════════════════════════════════════════════
 
-Tech stack: <primary>
-Secondary signals: <list or "none">
-MCP stack: Repomix [+ JavaLens if Java]
-Structural tool: <JavaLens OR "Repomix + built-in Grep/Glob (no dedicated LSP)">
+I mapped your repo for Claude. Here's what I found:
+
+  Stack:          <primary> (+ <secondary signals, or "none">)
+  Source files:   <file-count>
+  Entry point:    <entry-point-path>
+  Top-level dirs: <dir-1> <dir-2> <dir-3>
+
+Security pre-flight: <N matches | clean>
+  <top findings, if any>
+
+─────────────────────────────────────────────────────────────
+  Try right now. Paste this to Claude:
+─────────────────────────────────────────────────────────────
+
+  "Walk me through <entry-point-path>. Cite file:LINE for every
+   claim. Consult the Repomix MCP before you grep."
+
+From now on Claude consults the map I just installed (.mcp.json
++ PreToolUse hook if you enabled it) before grep-walking your
+repo blind, and cites file:LINE-LINE for claims.
+
+─────────────────────────────────────────────────────────────
+  Next level (optional) — a full 8-section audit paper
+─────────────────────────────────────────────────────────────
+
+  cd <path> && claude
+  /build-llm-wiki <parent>/<codebase>-wiki
+
+  Produces: Karpathy-style paper, tiered findings
+  (EXTRACTED / INFERRED / AMBIGUOUS), tickets, POSTMORTEM.
+  ~90 min per tranche.
 
 Files written:
   ✓ <path>/.mcp.json
-  ✓ <path>/.repomixignore (N lines)
+  ✓ <path>/.repomixignore  (<lines> lines)
   ✓ <parent>/<codebase>-wiki/
+  ✓ Engagement infra: <reused at X | created at X | skipped>
 
-Engagement infra: <reused at X | created at X | skipped>
-
-Security pre-flight: <N matches | clean>
-  <top findings if any>
-
-Next steps:
-  1. cd <path>
-  2. claude
-  3. /build-llm-wiki <parent>/<codebase>-wiki
-
-Notes for this tech stack:
-  <language-specific caveats, e.g., "No JavaLens — Survey will rely on Repomix packs + grep; consider running JavaLens-style queries manually with Claude's Grep tool">
+Notes for this stack:
+  <language-specific caveats — e.g. "No JavaLens; Survey falls
+   back to Repomix + Grep. Fine, just slower on structural queries.">
 ═══════════════════════════════════════════════════════════════
 ```
+
+**Keep it punchy.** This is the user's first 2 minutes with the tool — they need to see *what happened* and *what to do next*, not a config dump. The file-written list sits at the bottom on purpose.
 
 ---
 

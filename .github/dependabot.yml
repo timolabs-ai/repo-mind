@@ -1,0 +1,40 @@
+# Dependabot — automated dependency update PRs.
+# Docs: https://docs.github.com/code-security/dependabot/dependabot-version-updates
+version: 2
+updates:
+  # GitHub Actions workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+
+  # Python — MkDocs Material template shipped by the build-llm-wiki Skill.
+  # Pins mkdocs, mkdocs-material, pymdown-extensions.
+  - package-ecosystem: "pip"
+    directory: "/skills/build-llm-wiki/templates/mkdocs-material"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "python"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+  # No other Python manifests yet; add pip entries when tools/mcp_server/requirements.txt
+  # or pyproject.toml is scaffolded.
+  # No package.json at the repo root yet; add an npm entry when the npm package is scaffolded.

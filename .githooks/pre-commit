@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# repo-mind pre-commit hook.
+#
+# Runs a small set of blocking lints against staged files before a commit
+# lands. Aggregates failures: every lint runs, then the hook exits non-zero
+# if any failed. Individual lints are invoked in --staged mode so they only
+# look at what's being committed.
+#
+# Escape hatch: REPO_MIND_SKIP_LINTS=1 bypasses the hook entirely. Use
+# sparingly; branch protection and CI will still see your commit.
+
+set -uo pipefail
+
+SKIP_VAR="${REPO_MIND_SKIP_LINTS:-}"
+if [ -n "$SKIP_VAR" ]; then
+  # Reject trivial values
+  case "$SKIP_VAR" in
+    1|true|yes|y|skip|"")
+      echo "[repo-mind pre-commit] ERROR: REPO_MIND_SKIP_LINTS must contain a reason (min 10 chars). Example: REPO_MIND_SKIP_LINTS='bulk import of upstream docs' git commit ..." >&2
+      exit 1
+      ;;
+  esac
+  # Length check
+  if [ ${#SKIP_VAR} -lt 10 ]; then
+    echo "[repo-mind pre-commit] ERROR: REPO_MIND_SKIP_LINTS reason too short (got ${#SKIP_VAR} chars, need ≥10)." >&2
+    exit 1
+  fi
+  # Log the skip to a local (gitignored) audit file
+  LOG=".git/skipped-lints.log"
+  TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  echo "$TS  pre-commit  $SKIP_VAR" >> "$LOG"
+  echo "[repo-mind pre-commit] SKIPPED — reason logged to .git/skipped-lints.log: $SKIP_VAR" >&2
+  exit 0
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
+if [[ -z "${REPO_ROOT}" ]]; then
+  echo "[repo-mind pre-commit] not inside a git work tree; skipping"
+  exit 0
+fi
+cd "${REPO_ROOT}"
+
+# If nothing is staged (e.g. empty amend), pass through.
+STAGED_COUNT=$(git diff --cached --name-only --diff-filter=ACM | wc -l | tr -d ' ')
+if [[ "${STAGED_COUNT}" == "0" ]]; then
+  exit 0
+fi
+
+# Ordered list of blocking lints. Each must support --staged.
+LINTS=(
+  "tools/lints/lint_no_emoji.py"
+  "tools/lints/lint_secrets.py"
+  "tools/lints/lint_root_allowlist.py"
+  "tools/lints/lint_marketing_smell.py"
+)
+
+echo "[repo-mind pre-commit] running ${#LINTS[@]} lints on staged files..."
+
+FAILED=0
+FAILED_NAMES=()
+
+for lint in "${LINTS[@]}"; do
+  lint_name="$(basename "${lint}" .py)"
+  if [[ ! -f "${lint}" ]]; then
+    echo "[repo-mind pre-commit] missing lint script: ${lint}"
+    FAILED=1
+    FAILED_NAMES+=("${lint_name}(missing)")
+    continue
+  fi
+
+  # Capture combined stdout+stderr per lint; only show output on failure.
+  output=""
+  rc=0
+  output="$(python3 "${lint}" --staged 2>&1)" || rc=$?
+
+  if [[ "${rc}" -ne 0 ]]; then
+    FAILED=1
+    FAILED_NAMES+=("${lint_name}")
+    echo ""
+    echo "  --- ${lint_name} (exit ${rc}) ---"
+    if [[ -n "${output}" ]]; then
+      # Indent each line by two spaces for readability.
+      printf '%s\n' "${output}" | sed 's/^/  /'
+    else
+      echo "  (no output)"
+    fi
+  fi
+done
+
+echo ""
+if [[ "${FAILED}" -ne 0 ]]; then
+  echo "[repo-mind pre-commit] FAILED — fix the issues above and re-stage."
+  echo "[repo-mind pre-commit] failing lints: ${FAILED_NAMES[*]}"
+  exit 1
+fi
+
+echo "[repo-mind pre-commit] PASSED"
+exit 0
