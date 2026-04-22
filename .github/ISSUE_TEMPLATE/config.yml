@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about using repo-mind
+    url: https://github.com/timolabs-ai/repo-mind/discussions
+    about: Ask how-to questions in Discussions, not Issues.
+  - name: Security vulnerability
+    url: https://github.com/timolabs-ai/repo-mind/security/advisories/new
+    about: Report security issues privately via GitHub security advisory.

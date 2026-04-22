@@ -1,7 +1,45 @@
-node_modules/
+# OS cruft
 .DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# Language caches / builds
+node_modules/
 __pycache__/
 *.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+*.egg
+.tox/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Logs + tmp
+*.log
+tmp/
+.tmp/
+
+# Claude Code local session state (team-shared settings should live in .claude/settings.json, not settings.local.json)
+.claude/settings.local.json
 
 # Private examples referencing proprietary engagements
 _private/
@@ -9,8 +47,27 @@ _private/
 # Internal working space — landing-page drafts, notes, personal scratch
 internal/
 
-# Credentials (belt-and-suspenders; engagement dirs also block these)
+# Credentials — env files (belt-and-suspenders; engagement dirs also block these)
 .env
-airtable.env
+.env.local
+.env.*.local
 *.env
+airtable.env
+linear.env
 !*.env.example
+!.env.example
+
+# Credentials — keys, certs, service accounts
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*_rsa
+*_rsa.pub
+*_ed25519
+*_ed25519.pub
+credentials.json
+service-account*.json
+.aws/
+.gcp/
